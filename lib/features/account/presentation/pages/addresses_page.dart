@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/extensions/app_localizations_x.dart';
 import '../../../../core/utils/app_navigation.dart';
 import '../../../../core/utils/app_colors.dart';
+import '../../../../core/utils/location_diagnostics.dart';
 import '../../../../core/widgets/common/custom_app_bar.dart';
 import '../../../../core/widgets/location_picker_page.dart';
 import '../../../../core/widgets/status/empty_state.dart';

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/di/service_locator.dart';
@@ -12,6 +13,7 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_navigation.dart';
 import '../../../../core/utils/assets.dart';
 import '../../../../core/utils/currency_helper.dart';
+import '../../../../core/utils/location_diagnostics.dart';
 import '../../../../core/utils/open_street_map_attribution.dart';
 import '../../../../core/widgets/location_picker_page.dart';
 import '../../../../core/widgets/status/empty_state.dart';

@@ -72,6 +72,7 @@ class AppBottomNavigationShell extends StatelessWidget {
         normalized == AppRoutes.splash ||
         normalized == AppRoutes.onboarding ||
         normalized == AppRoutes.checkout ||
+        normalized == AppRoutes.locationPicker ||
         normalized.startsWith('/auth/')) {
       return false;
     }

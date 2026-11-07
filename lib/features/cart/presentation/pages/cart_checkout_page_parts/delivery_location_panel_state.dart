@@ -41,10 +41,11 @@ class _DeliveryLocationPanelState extends State<_DeliveryLocationPanel> {
   }
 
   void _selectLocation(LatLng location) {
-    widget.onLocationSelected(location);
     setState(() {
       _currentMapCenter = location;
     });
+    LocationDiagnostics.log('Checkout location accepted');
+    widget.onLocationSelected(location);
     _resolvePlaceName(location);
     if (_mapControllerReady) {
       _mapController.move(location, 15);
@@ -53,6 +54,9 @@ class _DeliveryLocationPanelState extends State<_DeliveryLocationPanel> {
 
   Future<void> _resolvePlaceName(LatLng location) async {
     final lookupGeneration = ++_placeLookupGeneration;
+    LocationDiagnostics.log('Checkout reverse-geocoding started', {
+      'generation': lookupGeneration,
+    });
     setState(() {
       _isResolvingPlace = true;
       _selectedPlaceName = null;
@@ -65,13 +69,23 @@ class _DeliveryLocationPanelState extends State<_DeliveryLocationPanel> {
       );
       if (!mounted || lookupGeneration != _placeLookupGeneration) return;
 
+      final placeName = _placeNameFromPlacemarks(placemarks);
       setState(() {
-        _selectedPlaceName = _placeNameFromPlacemarks(placemarks);
+        _selectedPlaceName = placeName;
         _isResolvingPlace = false;
       });
-    } catch (_) {
+      LocationDiagnostics.log('Checkout reverse-geocoding completed', {
+        'placemarkCount': placemarks.length,
+        'hasPlaceName': placeName != null,
+      });
+    } catch (error, stackTrace) {
       if (!mounted || lookupGeneration != _placeLookupGeneration) return;
 
+      LocationDiagnostics.logError(
+        'Checkout reverse-geocoding failed',
+        error,
+        stackTrace,
+      );
       setState(() {
         _selectedPlaceName = null;
         _isResolvingPlace = false;
@@ -99,17 +113,46 @@ class _DeliveryLocationPanelState extends State<_DeliveryLocationPanel> {
   }
 
   Future<void> _openLargeMap() async {
-    final result = await Navigator.of(context).push<LatLng>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerPage(
+    LocationDiagnostics.log('Checkout open-map button pressed');
+    try {
+      final result = await context.push<LatLng>(
+        LocationPickerPage.routePath,
+        extra: LocationPickerArgs(
           initialCenter: _currentMapCenter,
           selectedLocation: widget.selectedLocation,
         ),
-      ),
-    );
+      );
 
-    if (result != null) {
-      _selectLocation(result);
+      if (!mounted) return;
+      LocationDiagnostics.log('Checkout location picker returned', {
+        'hasSelection': result != null,
+      });
+      if (result != null) {
+        _selectLocation(result);
+        LocationDiagnostics.log(
+          'Checkout preview map centered on returned location',
+        );
+      } else {
+        LocationDiagnostics.log('Checkout location selection was cancelled');
+      }
+    } catch (error, stackTrace) {
+      LocationDiagnostics.logError(
+        'Could not open checkout location picker',
+        error,
+        stackTrace,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.pick(
+                ar: 'تعذر فتح الخريطة. حاول مرة أخرى.',
+                en: 'Could not open the map. Please try again.',
+              ),
+            ),
+          ),
+        );
+      }
     }
   }
 

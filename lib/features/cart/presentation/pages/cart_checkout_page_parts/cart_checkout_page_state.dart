@@ -215,18 +215,31 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     final requestGeneration = ++_shippingRequestGeneration;
     final address = _selectedSavedAddress;
     final deliveryLocation = _selectedDeliveryLocation;
+    LocationDiagnostics.log('Shipping fee update started', {
+      'generation': requestGeneration,
+      'hasSavedAddress': address != null,
+      'hasDeliveryLocation': deliveryLocation != null,
+    });
     String city = (address != null && address.city.isNotEmpty)
         ? address.city
         : '';
     String? street = address?.street;
 
     if (city.isEmpty && deliveryLocation != null) {
+      LocationDiagnostics.log('Shipping city lookup started', {
+        'generation': requestGeneration,
+      });
       try {
         final placemarks = await placemarkFromCoordinates(
           deliveryLocation.latitude,
           deliveryLocation.longitude,
         );
-        if (requestGeneration != _shippingRequestGeneration) return;
+        if (requestGeneration != _shippingRequestGeneration) {
+          LocationDiagnostics.log('Shipping city lookup superseded', {
+            'generation': requestGeneration,
+          });
+          return;
+        }
         if (placemarks.isNotEmpty) {
           final p = placemarks.first;
           city =
@@ -236,19 +249,57 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
               '';
           street ??= p.street;
         }
-      } catch (_) {}
+        LocationDiagnostics.log('Shipping city lookup completed', {
+          'generation': requestGeneration,
+          'placemarkCount': placemarks.length,
+          'hasCity': city.isNotEmpty,
+          'hasStreet': street?.isNotEmpty ?? false,
+        });
+      } catch (error, stackTrace) {
+        LocationDiagnostics.logError(
+          'Shipping city lookup failed',
+          error,
+          stackTrace,
+        );
+      }
     }
 
-    if (city.isEmpty) city = 'Amman';
+    if (city.isEmpty) {
+      city = 'Amman';
+      LocationDiagnostics.log('Shipping city fallback applied', {
+        'generation': requestGeneration,
+        'city': city,
+      });
+    }
 
     try {
+      LocationDiagnostics.log('Shipping rate request started', {
+        'generation': requestGeneration,
+        'city': city,
+        'hasStreet': street?.isNotEmpty ?? false,
+      });
       final rate = await _calculateShipping(city: city, streetAddress: street);
-      if (!mounted || requestGeneration != _shippingRequestGeneration) return;
+      if (!mounted || requestGeneration != _shippingRequestGeneration) {
+        LocationDiagnostics.log('Shipping rate response discarded', {
+          'generation': requestGeneration,
+          'isMounted': mounted,
+        });
+        return;
+      }
       setState(() {
         _liveShippingFee = rate.shippingFee;
       });
-    } catch (error) {
+      LocationDiagnostics.log('Shipping rate request succeeded', {
+        'generation': requestGeneration,
+        'shippingFee': rate.shippingFee,
+      });
+    } catch (error, stackTrace) {
       if (!mounted || requestGeneration != _shippingRequestGeneration) return;
+      LocationDiagnostics.logError(
+        'Shipping rate request failed',
+        error,
+        stackTrace,
+      );
       _showSnackBar(_cleanError(error));
     }
   }

@@ -127,6 +127,47 @@ void main() {
       expect(rate.estimatedDeliveryDays, '1-2 days');
     });
 
+    test('ShippingRateModel parses shipping options response', () {
+      final json = {
+        "status": "success",
+        "data": {
+          "zoneMatched": "Amman",
+          "options": [
+            {
+              "companyId": "spex",
+              "companyName": "Spex Delivery",
+              "totalCost": 6,
+              "estimatedDays": "1-2 Days"
+            }
+          ]
+        }
+      };
+
+      final rate = ShippingRateModel.fromJson(json);
+
+      expect(rate.city, 'Amman');
+      expect(rate.shippingFee, 6);
+      expect(rate.estimatedDeliveryDays, '1-2 Days');
+    });
+
+    test('ShippingRateModel selects the cheapest valid shipping option', () {
+      final json = {
+        "data": {
+          "zoneMatched": "Amman",
+          "options": [
+            {"totalCost": 9, "estimatedDays": "1 day"},
+            {"totalCost": "6.5", "estimatedDays": "2 days"},
+            {"totalCost": "invalid"}
+          ]
+        }
+      };
+
+      final rate = ShippingRateModel.fromJson(json);
+
+      expect(rate.shippingFee, 6.5);
+      expect(rate.estimatedDeliveryDays, '2 days');
+    });
+
     test('ShippingRateModel rejects responses without a fee', () {
       expect(
         () => ShippingRateModel.fromJson({

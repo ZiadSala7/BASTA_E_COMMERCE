@@ -22,6 +22,7 @@ void main() {
           '/product-detail',
           '/order-details',
           '/notification-details',
+          '/checkout/location-picker',
           '/mainNavigation',
           '/coupons',
           '/orders',
@@ -89,6 +90,12 @@ void main() {
       expect(find.text(path), findsOneWidget);
       expect(find.text('Coupons'), findsOneWidget, reason: 'Route: $path');
     }
+
+    router.go('/checkout/location-picker');
+    await tester.pumpAndSettle();
+
+    expect(find.text('/checkout/location-picker'), findsOneWidget);
+    expect(find.text('Coupons'), findsNothing);
   });
 
   testWidgets('does not duplicate the main screen bottom navigation', (

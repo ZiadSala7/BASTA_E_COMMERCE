@@ -54,6 +54,7 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
   }
 
   Future<void> _chooseLocation() async {
+    LocationDiagnostics.log('Address-editor location picker opened');
     final result = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
         builder: (_) => LocationPickerPage(
@@ -63,7 +64,16 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
       ),
     );
 
-    if (result == null) return;
+    LocationDiagnostics.log('Address-editor location picker returned', {
+      'hasSelection': result != null,
+    });
+    if (result == null) {
+      LocationDiagnostics.log(
+        'Address-editor location selection was cancelled',
+      );
+      return;
+    }
+    LocationDiagnostics.log('Address-editor location accepted');
     setState(() {
       _location = result;
       _selectedPlaceName = null;
@@ -74,6 +84,9 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
 
   Future<void> _resolvePlaceName(LatLng location) async {
     final lookupGeneration = ++_placeLookupGeneration;
+    LocationDiagnostics.log('Address reverse-geocoding started', {
+      'generation': lookupGeneration,
+    });
     setState(() {
       _isResolvingPlace = true;
       _selectedPlaceName = null;
@@ -86,12 +99,22 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
       );
       if (!mounted || lookupGeneration != _placeLookupGeneration) return;
 
+      final placeName = _placeNameFromPlacemarks(placemarks);
       setState(() {
-        _selectedPlaceName = _placeNameFromPlacemarks(placemarks);
+        _selectedPlaceName = placeName;
         _isResolvingPlace = false;
       });
-    } catch (_) {
+      LocationDiagnostics.log('Address reverse-geocoding completed', {
+        'placemarkCount': placemarks.length,
+        'hasPlaceName': placeName != null,
+      });
+    } catch (error, stackTrace) {
       if (!mounted || lookupGeneration != _placeLookupGeneration) return;
+      LocationDiagnostics.logError(
+        'Address reverse-geocoding failed',
+        error,
+        stackTrace,
+      );
       setState(() {
         _selectedPlaceName = null;
         _isResolvingPlace = false;

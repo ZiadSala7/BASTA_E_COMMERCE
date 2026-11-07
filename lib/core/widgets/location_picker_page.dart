@@ -9,10 +9,13 @@ import 'package:latlong2/latlong.dart';
 
 import '../extensions/app_localizations_x.dart';
 import '../utils/app_colors.dart';
+import '../utils/location_diagnostics.dart';
 import '../utils/open_street_map_attribution.dart';
 import '../../l10n/app_localizations.dart';
 
 class LocationPickerPage extends StatefulWidget {
+  static const String routePath = '/checkout/location-picker';
+
   const LocationPickerPage({
     super.key,
     required this.initialCenter,
@@ -28,30 +31,59 @@ class LocationPickerPage extends StatefulWidget {
   State<LocationPickerPage> createState() => _LocationPickerPageState();
 }
 
+class LocationPickerArgs {
+  const LocationPickerArgs({
+    required this.initialCenter,
+    this.selectedLocation,
+  });
+
+  final LatLng initialCenter;
+  final LatLng? selectedLocation;
+}
+
 class _LocationPickerPageState extends State<LocationPickerPage> {
   final MapController _controller = MapController();
   late LatLng _currentCenter;
   LatLng? _selected;
+  String _selectionSource = 'initial_center';
 
   @override
   void initState() {
     super.initState();
     _currentCenter = widget.selectedLocation ?? widget.initialCenter;
     _selected = widget.selectedLocation;
+    _selectionSource = widget.selectedLocation == null
+        ? 'initial_center'
+        : 'existing_selection';
+    LocationDiagnostics.log('Picker opened', {
+      'hasSelectedLocation': widget.selectedLocation != null,
+    });
   }
 
   void _confirm() {
-    Navigator.of(context).pop<LatLng>(_selected ?? _currentCenter);
+    final location = _selected ?? _currentCenter;
+    LocationDiagnostics.log('Confirm pressed', {
+      'selectionSource': _selectionSource,
+      'hasExplicitPin': _selected != null,
+    });
+    Navigator.of(context).pop<LatLng>(location);
   }
 
   void _moveToSelection() {
+    LocationDiagnostics.log('Center-on-selection pressed', {
+      'hasExplicitPin': _selected != null,
+    });
     _controller.move(_selected ?? _currentCenter, 15);
   }
 
   Future<void> _useCurrentLocation() async {
     final l10n = AppLocalizations.of(context)!;
+    LocationDiagnostics.log('Current-location request started');
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
+        LocationDiagnostics.log('Current-location request blocked', {
+          'reason': 'location_service_disabled',
+        });
         _showLocationMessage(
           l10n.pick(
             ar: 'فعّل خدمة الموقع على جهازك ثم حاول مرة أخرى.',
@@ -65,6 +97,9 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
+      LocationDiagnostics.log('Location permission checked', {
+        'permission': permission.name,
+      });
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         _showLocationMessage(
@@ -88,25 +123,56 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       setState(() {
         _currentCenter = location;
         _selected = location;
+        _selectionSource = 'current_location';
       });
       _controller.move(location, 15);
-    } on LocationServiceDisabledException {
+      LocationDiagnostics.log('Current-location request succeeded', {
+        'accuracyMeters': position.accuracy,
+      });
+    } on LocationServiceDisabledException catch (error, stackTrace) {
+      LocationDiagnostics.logError(
+        'Current-location request failed: service disabled',
+        error,
+        stackTrace,
+      );
       _showLocationMessage(
         l10n.pick(
           ar: 'فعّل خدمة الموقع على جهازك ثم حاول مرة أخرى.',
           en: 'Enable location services on your device and try again.',
         ),
       );
-    } on PermissionDeniedException {
+    } on PermissionDeniedException catch (error, stackTrace) {
+      LocationDiagnostics.logError(
+        'Current-location request failed: permission denied',
+        error,
+        stackTrace,
+      );
       _showLocationMessage(
         l10n.pick(
           ar: 'اسمح للتطبيق بالوصول إلى موقعك لاستخدام موقعك الحالي.',
           en: 'Allow location access to use your current location.',
         ),
       );
-    } on TimeoutException {
+    } on TimeoutException catch (error, stackTrace) {
+      LocationDiagnostics.logError(
+        'Current-location request timed out',
+        error,
+        stackTrace,
+      );
       _showLocationMessage(l10n.currentLocationError);
-    } on PlatformException {
+    } on PlatformException catch (error, stackTrace) {
+      LocationDiagnostics.logError(
+        'Current-location platform error',
+        error,
+        stackTrace,
+      );
+      _showLocationMessage(l10n.currentLocationError);
+    } catch (error, stackTrace) {
+      LocationDiagnostics.logError(
+        'Unexpected current-location error',
+        error,
+        stackTrace,
+      );
       _showLocationMessage(l10n.currentLocationError);
     }
   }
@@ -153,11 +219,28 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
               initialZoom: 15,
               minZoom: 3,
               maxZoom: 19,
-              onTap: (_, point) => setState(() => _selected = point),
+              onMapReady: () =>
+                  LocationDiagnostics.log('Map is ready for selection'),
+              onTap: (_, point) {
+                setState(() {
+                  _selected = point;
+                  _selectionSource = 'map_tap';
+                });
+                LocationDiagnostics.log('Map tapped; pin selected');
+              },
               onPositionChanged: (camera, hasGesture) {
                 _currentCenter = camera.center;
-                if (hasGesture && _selected != null) {
-                  setState(() => _selected = null);
+                if (hasGesture) {
+                  final clearedPin = _selected != null;
+                  if (clearedPin) {
+                    setState(() => _selected = null);
+                  }
+                  _selectionSource = 'map_center_after_gesture';
+                  if (clearedPin) {
+                    LocationDiagnostics.log(
+                      'Map gesture moved selection from pin to map center',
+                    );
+                  }
                 }
               },
             ),
@@ -252,12 +335,14 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           FloatingActionButton.small(
+            heroTag: 'location-picker-return-to-pin',
             onPressed: _moveToSelection,
             tooltip: l10n.pick(ar: 'العودة للموقع المحدد', en: 'Return to pin'),
             child: const Icon(Icons.center_focus_strong_rounded),
           ),
           const SizedBox(height: 10),
           FloatingActionButton(
+            heroTag: 'location-picker-current-location',
             onPressed: _useCurrentLocation,
             tooltip: l10n.pick(
               ar: 'استخدام موقعي الحالي',

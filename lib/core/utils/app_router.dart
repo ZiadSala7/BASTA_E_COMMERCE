@@ -31,6 +31,7 @@ import '../../features/products/presentation/pages/products_listing_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../di/service_locator.dart';
 import 'app_route_observer.dart';
+import '../widgets/location_picker_page.dart';
 
 abstract class AppRoutes {
   static const String splash = '/';
@@ -48,6 +49,7 @@ abstract class AppRoutes {
   static const String stores = '/stores';
   static const String productDetail = '/product-detail';
   static const String checkout = '/checkout';
+  static const String locationPicker = LocationPickerPage.routePath;
   static const String cart = '/cart';
   static const String account = '/account';
   static const String favorites = '/favorites';
@@ -176,6 +178,16 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.checkout,
         builder: (context, state) => const CartCheckoutPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.locationPicker,
+        builder: (context, state) {
+          final args = state.extra as LocationPickerArgs;
+          return LocationPickerPage(
+            initialCenter: args.initialCenter,
+            selectedLocation: args.selectedLocation,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.cart,
