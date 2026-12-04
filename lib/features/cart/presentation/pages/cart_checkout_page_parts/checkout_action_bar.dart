@@ -3,11 +3,13 @@ part of '../cart_checkout_page.dart';
 class _CheckoutActionBar extends StatelessWidget {
   final double total;
   final bool isLoading;
+  final bool isEnabled;
   final VoidCallback onPay;
 
   const _CheckoutActionBar({
     required this.total,
     required this.isLoading,
+    required this.isEnabled,
     required this.onPay,
   });
 
@@ -61,7 +63,7 @@ class _CheckoutActionBar extends StatelessWidget {
             SizedBox(
               height: 50,
               child: FilledButton.icon(
-                onPressed: isLoading ? null : onPay,
+                onPressed: isLoading || !isEnabled ? null : onPay,
                 icon: isLoading
                     ? const SizedBox(
                         width: 18,

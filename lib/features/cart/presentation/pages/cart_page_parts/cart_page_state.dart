@@ -17,6 +17,7 @@ class _CartPageState extends State<CartPage> {
   double _liveShippingFee = 0.0;
   String? _appliedCoupon;
   String? _errorMessage;
+  String? _lastShippingRequestKey;
 
   @override
   void initState() {
@@ -230,6 +231,10 @@ class _CartPageState extends State<CartPage> {
 
     if (city.isEmpty) city = 'Amman';
 
+    final requestKey = '${city.trim().toLowerCase()}|${street?.trim() ?? ''}';
+    if (_lastShippingRequestKey == requestKey) return;
+    _lastShippingRequestKey = requestKey;
+
     try {
       final rate = await _calculateShipping(city: city, streetAddress: street);
       if (!mounted) return;
@@ -277,6 +282,7 @@ class _CartPageState extends State<CartPage> {
   }
 
   Future<void> _loadCart() async {
+    _lastShippingRequestKey = null;
     setState(() {
       _isLoading = true;
       _errorMessage = null;

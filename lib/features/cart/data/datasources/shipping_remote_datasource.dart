@@ -17,7 +17,7 @@ class ShippingRemoteDataSourceImpl implements ShippingRemoteDataSource {
   final DioConsumer _dioConsumer;
 
   const ShippingRemoteDataSourceImpl({required DioConsumer dioConsumer})
-      : _dioConsumer = dioConsumer;
+    : _dioConsumer = dioConsumer;
 
   @override
   Future<ShippingRateModel> calculateShipping({
@@ -28,7 +28,9 @@ class ShippingRemoteDataSourceImpl implements ShippingRemoteDataSource {
       final response = await _dioConsumer.post(
         Endpoints.calculateShipping,
         data: {
-          'city': city,
+          // Geocoding providers may return Arabic names, while the API's
+          // shipping zones use canonical English names.
+          'city': _normalizeShippingCity(city),
           if (streetAddress != null && streetAddress.isNotEmpty)
             'streetAddress': streetAddress,
         },
@@ -37,8 +39,8 @@ class ShippingRemoteDataSourceImpl implements ShippingRemoteDataSource {
       final Map<String, dynamic> body = response.data is Map<String, dynamic>
           ? response.data as Map<String, dynamic>
           : (response.data is Map
-              ? Map<String, dynamic>.from(response.data as Map)
-              : <String, dynamic>{});
+                ? Map<String, dynamic>.from(response.data as Map)
+                : <String, dynamic>{});
 
       return ShippingRateModel.fromJson(body);
     } on DioException catch (error, stackTrace) {
@@ -53,5 +55,17 @@ class ShippingRemoteDataSourceImpl implements ShippingRemoteDataSource {
       return data['message'].toString();
     }
     return error.message ?? 'Failed to calculate shipping.';
+  }
+
+  String _normalizeShippingCity(String city) {
+    final normalized = city.trim().toLowerCase().replaceAll('\u0640', '');
+    switch (normalized) {
+      case '\u0639\u0645\u0651\u0627\u0646':
+      case '\u0639\u0645\u0627\u0646':
+      case 'amman':
+        return 'Amman';
+      default:
+        return city.trim();
+    }
   }
 }

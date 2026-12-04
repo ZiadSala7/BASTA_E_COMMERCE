@@ -20,6 +20,8 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
   String? _selectedAddressId;
   double _liveShippingFee = 5.0;
   int _shippingRequestGeneration = 0;
+  String? _lastShippingRequestKey;
+  bool? _shippingAvailable;
 
   @override
   void initState() {
@@ -55,6 +57,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
           : _CheckoutActionBar(
               total: _total,
               isLoading: _isSubmitting,
+              isEnabled: _shippingAvailable == true,
               onPay: _continuePayment,
             ),
     );
@@ -160,6 +163,8 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
   }
 
   Future<void> _loadCart() async {
+    _lastShippingRequestKey = null;
+    _shippingAvailable = null;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -264,12 +269,25 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
       }
     }
 
+    // Reverse geocoding can return Arabic city names while the shipping API
+    // stores its zones using their canonical English names.
+    city = _normalizeShippingCity(city);
     if (city.isEmpty) {
-      city = 'Amman';
-      LocationDiagnostics.log('Shipping city fallback applied', {
-        'generation': requestGeneration,
-        'city': city,
-      });
+      _shippingAvailable = null;
+      return;
+    }
+
+    final requestKey = '${city.trim().toLowerCase()}|${street?.trim() ?? ''}';
+    if (_lastShippingRequestKey == requestKey && _shippingAvailable != null) {
+      LocationDiagnostics.log(
+        'Shipping rate request skipped for unchanged address',
+        {'generation': requestGeneration, 'city': city},
+      );
+      return;
+    }
+    _lastShippingRequestKey = requestKey;
+    if (mounted) {
+      setState(() => _shippingAvailable = null);
     }
 
     try {
@@ -288,6 +306,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
       }
       setState(() {
         _liveShippingFee = rate.shippingFee;
+        _shippingAvailable = true;
       });
       LocationDiagnostics.log('Shipping rate request succeeded', {
         'generation': requestGeneration,
@@ -300,7 +319,23 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
         error,
         stackTrace,
       );
+      setState(() {
+        _shippingAvailable = false;
+        _liveShippingFee = 0;
+      });
       _showSnackBar(_cleanError(error));
+    }
+  }
+
+  String _normalizeShippingCity(String city) {
+    final normalized = city.trim().toLowerCase().replaceAll('ـ', '');
+    switch (normalized) {
+      case 'عمّان':
+      case 'عمان':
+      case 'amman':
+        return 'Amman';
+      default:
+        return city.trim();
     }
   }
 
@@ -310,6 +345,16 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     final selectedAddress = _selectedSavedAddress;
 
     if (_isSubmitting) return;
+
+    if (_shippingAvailable != true) {
+      _showSnackBar(
+        l10n.pick(
+          ar: 'تعذر تأكيد تكلفة الشحن لهذه المنطقة. يرجى اختيار عنوان أو منطقة مدعومة ثم المحاولة مرة أخرى.',
+          en: 'Shipping is not available for this area. Please choose a supported address and try again.',
+        ),
+      );
+      return;
+    }
 
     if (selectedAddress == null && deliveryLocation == null) {
       _showSnackBar(
@@ -333,7 +378,11 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     }
 
     final addressPayload = selectedAddress != null
-        ? {...selectedAddress.toCheckoutPayload(), 'phone': phone}
+        ? {
+            ...selectedAddress.toCheckoutPayload(),
+            'city': _normalizeShippingCity(selectedAddress.city),
+            'phone': phone,
+          }
         : _addressPayload(deliveryLocation!, phone: phone);
 
     setState(() => _isSubmitting = true);
@@ -535,7 +584,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
         ? saved.street
         : 'Pinned delivery location: $coordinates';
     final city = (saved != null && saved.city.isNotEmpty)
-        ? saved.city
+        ? _normalizeShippingCity(saved.city)
         : 'Amman';
     final state = (saved != null && saved.state.isNotEmpty)
         ? saved.state
