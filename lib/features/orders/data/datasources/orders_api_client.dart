@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_keys.dart';
 import '../../../../core/api/dio_consumer.dart';
 import '../../../../core/api/endpoints.dart';
@@ -63,6 +64,15 @@ class OrdersApiClient {
   }
 
   Future<List<int>?> downloadOrderInvoice(String orderId) async {
+    try {
+      return await _downloadOrderInvoice(orderId);
+    } on FormatException catch (error, stackTrace) {
+      log('Unreadable invoice response', error: error, stackTrace: stackTrace);
+      throw Exception(unexpectedErrorMessage());
+    }
+  }
+
+  Future<List<int>?> _downloadOrderInvoice(String orderId) async {
     final Response<List<int>> response;
     try {
       response = await _dio.dio.get<List<int>>(

@@ -74,12 +74,15 @@ String apiErrorMessage(DioException error, {String? fallback}) {
     }
   }
 
-  return fallback ??
-      _t(
-        ar: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
-        en: 'Something went wrong. Please try again.',
-      );
+  return fallback ?? unexpectedErrorMessage();
 }
+
+/// Generic message for failures that are not network errors (for example a
+/// response the app could not read). Never includes the raw error text.
+String unexpectedErrorMessage() => _t(
+  ar: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
+  en: 'Something went wrong. Please try again.',
+);
 
 String? _serverMessage(Object? data) {
   if (data is! Map) return null;

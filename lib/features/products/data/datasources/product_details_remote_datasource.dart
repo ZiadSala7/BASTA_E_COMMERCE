@@ -54,7 +54,7 @@ class ProductDetailsRemoteDataSourceImpl
         error: error,
         stackTrace: stackTrace,
       );
-      throw Exception('Could not load product details: $error');
+      throw Exception(unexpectedErrorMessage());
     }
   }
 

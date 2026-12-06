@@ -20,7 +20,7 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
         error: error,
         stackTrace: stackTrace,
       );
-      throw Exception('Could not load cart: $error');
+      throw Exception(unexpectedErrorMessage());
     }
   }
 

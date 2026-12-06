@@ -47,6 +47,9 @@ class ShippingRemoteDataSourceImpl implements ShippingRemoteDataSource {
     } on DioException catch (error, stackTrace) {
       log('Calculate shipping failed', error: error, stackTrace: stackTrace);
       throw Exception(_messageFromDio(error));
+    } on FormatException catch (error, stackTrace) {
+      log('Unreadable shipping response', error: error, stackTrace: stackTrace);
+      throw Exception(unexpectedErrorMessage());
     }
   }
 

@@ -171,7 +171,11 @@ void main() {
     final text = error.toString();
     return !text.contains('DioException') &&
         !text.contains('Instance of') &&
-        !text.contains('RequestOptions');
+        !text.contains('RequestOptions') &&
+        !text.contains('is not a subtype') &&
+        !text.contains('NoSuchMethodError') &&
+        !text.contains('FormatException') &&
+        !text.contains('TypeError');
   }
 
   Future<Object?> run(ApiCall call) async {
@@ -202,6 +206,7 @@ void main() {
           expect(error, isNot(isA<TimeoutException>()), reason: 'hung');
           if (error == null) return;
           expect(error, isA<Exception>(), reason: '$error');
+          expect(readable(error), isTrue, reason: 'raw message: $error');
         });
       }
     });
