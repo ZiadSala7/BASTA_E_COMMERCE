@@ -8,6 +8,10 @@ class HomeProductEntity {
   final String? storeName;
   final String? storeSlug;
 
+  /// When the product was created, if the server sent it. Used by the
+  /// "newest" sort; products without a date sort last.
+  final DateTime? createdAt;
+
   const HomeProductEntity({
     required this.id,
     this.slug = '',
@@ -17,6 +21,7 @@ class HomeProductEntity {
     required this.imageUrl,
     this.storeName,
     this.storeSlug,
+    this.createdAt,
   });
 
   bool get hasDiscount =>
