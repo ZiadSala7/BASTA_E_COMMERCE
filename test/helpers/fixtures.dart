@@ -154,11 +154,14 @@ Map<String, dynamic> productDetailBody() => {
 
 Map<String, dynamic> reviewsBody() => {'status': 'success', 'data': []};
 
-Map<String, dynamic> cartBody() => {
+/// [coupon]/[discount] add a coupon the server reports as already applied.
+Map<String, dynamic> cartBody({Object? coupon, num? discount}) => {
   'status': 'success',
   'data': {
     'cartId': 'cart-uuid',
     'cartTotal': 50.0,
+    'appliedCoupon': ?coupon,
+    'discountAmount': ?discount,
     'items': [
       {
         'cartItemId': 'item-1',

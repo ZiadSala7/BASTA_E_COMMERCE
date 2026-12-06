@@ -16,6 +16,11 @@ class _CartPageState extends State<CartPage> {
   double _couponDiscount = 0;
   double _liveShippingFee = 0.0;
   String? _appliedCoupon;
+
+  /// Coupon the server reports on the cart (e.g. applied in an earlier
+  /// session). A coupon applied manually on this page takes precedence.
+  String? _serverCouponCode;
+  double _serverCouponDiscount = 0;
   String? _errorMessage;
   String? _lastShippingRequestKey;
 
@@ -151,7 +156,9 @@ class _CartPageState extends State<CartPage> {
                         const SizedBox(height: 18),
                         _BackendCouponCard(
                           controller: _couponController,
-                          hasDiscount: _discount > 0,
+                          hasDiscount:
+                              _activeCouponCode != null || _discount > 0,
+                          appliedCode: _activeCouponCode,
                           isLoading: _isApplyingCoupon,
                           onApply: _applyCoupon,
                         ),
@@ -177,6 +184,7 @@ class _CartPageState extends State<CartPage> {
               subtotal: _subtotal,
               shipping: _shipping,
               discount: _discount,
+              couponCode: _activeCouponCode,
               onCheckout: _openCheckout,
             ),
     );
@@ -191,7 +199,31 @@ class _CartPageState extends State<CartPage> {
 
   double get _shipping => _items.isEmpty ? 0 : _liveShippingFee;
 
-  double get _discount => _couponDiscount;
+  bool get _hasManualCoupon => (_appliedCoupon?.trim() ?? '').isNotEmpty;
+
+  /// The coupon in effect: one applied on this page wins over the server's.
+  String? get _activeCouponCode {
+    final code = _hasManualCoupon ? _appliedCoupon : _serverCouponCode;
+    final trimmed = code?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  double get _discount =>
+      _hasManualCoupon ? _couponDiscount : _serverCouponDiscount;
+
+  /// Replaces the shown items and server coupon with [cart]. Call inside
+  /// `setState`.
+  void _applyCartSnapshot(CartDataEntity cart) {
+    _items
+      ..clear()
+      ..addAll(
+        cart.items.map((item) => _CartProduct.fromEntity(item, context)),
+      );
+    _serverCouponCode = cart.appliedCouponCode;
+    _serverCouponDiscount = cart.appliedCouponCode == null
+        ? 0
+        : cart.couponDiscount;
+  }
 
   Future<void> _updateShippingFee() async {
     if (_items.isEmpty) {
@@ -289,13 +321,11 @@ class _CartPageState extends State<CartPage> {
     });
 
     try {
-      final items = await _cartRepository.getCartItems();
+      final cart = await _cartRepository.getCart();
       if (!mounted) return;
-      _cartBadgeController.setItems(items);
+      _cartBadgeController.setItems(cart.items);
       setState(() {
-        _items
-          ..clear()
-          ..addAll(items.map((item) => _CartProduct.fromEntity(item, context)));
+        _applyCartSnapshot(cart);
         _isLoading = false;
       });
       _updateShippingFee();
@@ -411,15 +441,11 @@ class _CartPageState extends State<CartPage> {
   Future<void> _refreshCartSnapshot() async {
     _isSyncingFromBadge = true;
     try {
-      final items = await _cartRepository.getCartItems();
+      final cart = await _cartRepository.getCart();
       if (!mounted) return;
 
-      _cartBadgeController.setItems(items);
-      setState(() {
-        _items
-          ..clear()
-          ..addAll(items.map((item) => _CartProduct.fromEntity(item, context)));
-      });
+      _cartBadgeController.setItems(cart.items);
+      setState(() => _applyCartSnapshot(cart));
       _updateShippingFee();
     } catch (_) {
     } finally {
@@ -466,12 +492,13 @@ class _CartPageState extends State<CartPage> {
   }
 
   Future<void> _openCheckout() async {
-    final couponCode = _appliedCoupon?.trim();
+    final couponCode = _activeCouponCode;
+    final couponDiscount = _discount;
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => CartCheckoutPage(
-          couponCode: couponCode?.isEmpty == true ? null : couponCode,
-          couponDiscount: _discount,
+          couponCode: couponCode,
+          couponDiscount: couponDiscount,
         ),
       ),
     );
@@ -482,6 +509,8 @@ class _CartPageState extends State<CartPage> {
       _items.clear();
       _appliedCoupon = null;
       _couponDiscount = 0;
+      _serverCouponCode = null;
+      _serverCouponDiscount = 0;
       _liveShippingFee = 0;
       _couponController.clear();
     });
