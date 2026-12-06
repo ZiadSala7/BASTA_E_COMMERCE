@@ -56,10 +56,9 @@ class PaymentCheckoutController {
       ..addJavaScriptChannel(
         'PaymentBridge',
         onMessageReceived: (message) {
-          logPaymentWebView(
-            'Payment JS callback',
-            {'message': message.message},
-          );
+          logPaymentWebView('Payment JS callback', {
+            'message': message.message,
+          });
           onResult(paymentResultFromMessage(message.message, orderId));
         },
       )

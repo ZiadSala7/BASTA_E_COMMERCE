@@ -47,7 +47,10 @@ class AuthBrandHeader extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: Image.asset(Assets.imagesPlayStore512, fit: BoxFit.contain),
+              child: Image.asset(
+                Assets.imagesPlayStore512,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
         ),

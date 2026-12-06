@@ -25,21 +25,21 @@ class CartCouponModel extends CartCouponEntity {
             payload['discount'],
       ),
       finalTotal: _number(
-        payload['finalTotal'] ??
-            payload['final_total'] ??
-            payload['netTotal'],
+        payload['finalTotal'] ?? payload['final_total'] ?? payload['netTotal'],
       ),
-      appliedCoupon: (payload['appliedCoupon'] ??
-              payload['applied_coupon'] ??
-              payload['code'] ??
-              '')
-          .toString()
-          .trim(),
-      message: (payload['message'] ??
-              json['message'] ??
-              'Coupon applied successfully!')
-          .toString()
-          .trim(),
+      appliedCoupon:
+          (payload['appliedCoupon'] ??
+                  payload['applied_coupon'] ??
+                  payload['code'] ??
+                  '')
+              .toString()
+              .trim(),
+      message:
+          (payload['message'] ??
+                  json['message'] ??
+                  'Coupon applied successfully!')
+              .toString()
+              .trim(),
     );
   }
 

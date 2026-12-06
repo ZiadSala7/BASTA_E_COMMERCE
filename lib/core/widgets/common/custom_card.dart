@@ -29,7 +29,8 @@ class CustomCard extends StatelessWidget {
     final responsiveBorderRadius = borderRadius != null
         ? ResponsiveUtils.getResponsiveSize(context, borderRadius!)
         : ResponsiveUtils.getResponsiveSize(context, 16);
-    final responsivePadding = padding ??
+    final responsivePadding =
+        padding ??
         EdgeInsets.all(ResponsiveUtils.getResponsiveSize(context, 16));
     final responsiveBlurRadius = ResponsiveUtils.getResponsiveSize(context, 12);
     final responsiveOffset = Offset(
@@ -58,10 +59,7 @@ class CustomCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(responsiveBorderRadius),
-          child: Padding(
-            padding: responsivePadding,
-            child: child,
-          ),
+          child: Padding(padding: responsivePadding, child: child),
         ),
       ),
     );

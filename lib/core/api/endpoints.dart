@@ -24,8 +24,7 @@ class Endpoints {
   static String productDetails(String slugOrId) => '$products/$slugOrId';
   static String productReviews(String productId) =>
       '$products/$productId/reviews';
-  static String reviewDetails(String reviewId) =>
-      '$products/reviews/$reviewId';
+  static String reviewDetails(String reviewId) => '$products/reviews/$reviewId';
 
   // Stores
   static const String stores = 'api/stores';

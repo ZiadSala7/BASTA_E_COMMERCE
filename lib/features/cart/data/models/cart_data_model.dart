@@ -21,20 +21,22 @@ class CartDataModel extends CartDataEntity {
         .map((item) => CartItemModel.fromJson(Map<String, dynamic>.from(item)))
         .toList();
 
-    final rawTotal = payload['cartTotal'] ??
+    final rawTotal =
+        payload['cartTotal'] ??
         payload['cart_total'] ??
         payload['total'] ??
         payload['subtotal'];
     final cartTotal = (rawTotal is num)
         ? rawTotal.toDouble()
         : (double.tryParse((rawTotal ?? '').toString().trim()) ??
-            itemsList.fold<double>(
-              0.0,
-              (sum, item) => sum + (item.activePrice * item.quantity),
-            ));
+              itemsList.fold<double>(
+                0.0,
+                (sum, item) => sum + (item.activePrice * item.quantity),
+              ));
 
     return CartDataModel(
-      cartId: payload['cartId']?.toString() ??
+      cartId:
+          payload['cartId']?.toString() ??
           payload['cart_id']?.toString() ??
           payload['id']?.toString(),
       cartTotal: cartTotal,

@@ -69,8 +69,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canPop = context.canPop();
-    final shouldShowBackButton =
-        !hideBackButton && (showBackButton || canPop);
+    final shouldShowBackButton = !hideBackButton && (showBackButton || canPop);
 
     return Material(
       color: Colors.transparent,
@@ -391,7 +390,6 @@ class _BackButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Material(

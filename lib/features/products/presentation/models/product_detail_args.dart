@@ -135,8 +135,8 @@ class ProductDetailArgs {
     final directUnitPrice = (product['unitPrice'] is num)
         ? (product['unitPrice'] as num).toDouble()
         : (product['price'] is num
-            ? (product['price'] as num).toDouble()
-            : CurrencyHelper.parse(product['price']));
+              ? (product['price'] as num).toDouble()
+              : CurrencyHelper.parse(product['price']));
 
     final args = ProductDetailArgs.fromEntity(entity);
     if (args.unitPrice <= 0 && directUnitPrice > 0) {
@@ -282,7 +282,8 @@ class ProductDetailArgs {
       if (s != null && s.trim().isNotEmpty) sizes.add(s.trim());
     }
     if (sizes.isEmpty && attributes != null) {
-      final s = attributes!['size']?.toString() ?? attributes!['weight']?.toString();
+      final s =
+          attributes!['size']?.toString() ?? attributes!['weight']?.toString();
       if (s != null && s.trim().isNotEmpty) sizes.add(s.trim());
     }
     return sizes.toList();

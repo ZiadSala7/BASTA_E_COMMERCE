@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 class AppRouteObserver extends NavigatorObserver {
   AppRouteObserver({String initialRoute = '/'})
-      : currentRoute = ValueNotifier<String>(initialRoute);
+    : currentRoute = ValueNotifier<String>(initialRoute);
 
   final ValueNotifier<String> currentRoute;
 

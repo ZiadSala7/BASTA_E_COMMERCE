@@ -13,10 +13,9 @@ class ShippingRateModel extends ShippingRateEntity {
         : json;
 
     final options = payload['options'];
-    final option = options is List
-        ? _cheapestOption(options)
-        : null;
-    final rawFee = option?['totalCost'] ??
+    final option = options is List ? _cheapestOption(options) : null;
+    final rawFee =
+        option?['totalCost'] ??
         payload['shippingFee'] ??
         payload['shipping_fee'] ??
         payload['fee'] ??
@@ -35,11 +34,12 @@ class ShippingRateModel extends ShippingRateEntity {
     return ShippingRateModel(
       city: (payload['city'] ?? payload['zoneMatched'] ?? '').toString(),
       shippingFee: fee,
-      estimatedDeliveryDays: (option?['estimatedDays'] ??
-              payload['estimatedDeliveryDays'] ??
-              payload['estimated_delivery_days'] ??
-              payload['deliveryDays'])
-          ?.toString(),
+      estimatedDeliveryDays:
+          (option?['estimatedDays'] ??
+                  payload['estimatedDeliveryDays'] ??
+                  payload['estimated_delivery_days'] ??
+                  payload['deliveryDays'])
+              ?.toString(),
     );
   }
 

@@ -66,14 +66,20 @@ class _ProductHeaderState extends State<ProductHeader> {
                           padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: isDark ? colorScheme.surfaceContainerHighest : Colors.white,
+                              color: isDark
+                                  ? colorScheme.surfaceContainerHighest
+                                  : Colors.white,
                               borderRadius: BorderRadius.circular(22),
                               border: Border.all(
-                                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                                color: colorScheme.outlineVariant.withValues(
+                                  alpha: 0.6,
+                                ),
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
+                                  color: Colors.black.withValues(
+                                    alpha: isDark ? 0.25 : 0.04,
+                                  ),
                                   blurRadius: 16,
                                   offset: const Offset(0, 6),
                                 ),
@@ -82,7 +88,8 @@ class _ProductHeaderState extends State<ProductHeader> {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(21),
                               child: Hero(
-                                tag: 'product_image_${widget.product.id}_$index',
+                                tag:
+                                    'product_image_${widget.product.id}_$index',
                                 child: DetailProductImage(
                                   imageUrl: image,
                                   fit: BoxFit.contain,
@@ -118,7 +125,9 @@ class _ProductHeaderState extends State<ProductHeader> {
                               : Icons.favorite_border_rounded,
                           color: widget.isFavorite
                               ? AppColors.badgeRed
-                              : (isDark ? Colors.white : const Color(0xFF111827)),
+                              : (isDark
+                                    ? Colors.white
+                                    : const Color(0xFF111827)),
                           isLoading: widget.isFavoriteUpdating,
                           onTap: widget.onFavoriteTap ?? () {},
                         ),
@@ -144,7 +153,9 @@ class _ProductHeaderState extends State<ProductHeader> {
                         borderRadius: BorderRadius.circular(8),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFE53935).withValues(alpha: 0.35),
+                            color: const Color(
+                              0xFFE53935,
+                            ).withValues(alpha: 0.35),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -168,7 +179,10 @@ class _ProductHeaderState extends State<ProductHeader> {
                     end: 26,
                     bottom: 26,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(12),
@@ -215,12 +229,16 @@ class _ProductHeaderState extends State<ProductHeader> {
                       width: 58,
                       height: 58,
                       decoration: BoxDecoration(
-                        color: isDark ? colorScheme.surfaceContainerHighest : Colors.white,
+                        color: isDark
+                            ? colorScheme.surfaceContainerHighest
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isSelected
                               ? AppColors.primary
-                              : colorScheme.outlineVariant.withValues(alpha: 0.7),
+                              : colorScheme.outlineVariant.withValues(
+                                  alpha: 0.7,
+                                ),
                           width: isSelected ? 2.2 : 1,
                         ),
                         boxShadow: [

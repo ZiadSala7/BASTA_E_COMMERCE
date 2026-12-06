@@ -40,7 +40,11 @@ class _RelatedProductsSectionState extends State<RelatedProductsSection> {
       children: [
         Row(
           children: [
-            const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.primary),
+            const Icon(
+              Icons.auto_awesome_rounded,
+              size: 18,
+              color: AppColors.primary,
+            ),
             const SizedBox(width: 8),
             Text(
               l10n.pick(ar: 'منتجات مشابهة قد تعجبك', en: 'You May Also Like'),

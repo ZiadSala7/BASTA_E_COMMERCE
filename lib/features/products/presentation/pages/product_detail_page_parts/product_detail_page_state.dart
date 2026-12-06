@@ -51,10 +51,16 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   void _initVariantSelection(ProductDetailArgs product) {
     _selectedVariant = product.defaultVariant;
-    _selectedSize = _selectedVariant?.size ??
-        (product.availableSizes.isNotEmpty ? product.availableSizes.first : null);
-    _selectedColor = _selectedVariant?.color ??
-        (product.availableColors.isNotEmpty ? product.availableColors.first : null);
+    _selectedSize =
+        _selectedVariant?.size ??
+        (product.availableSizes.isNotEmpty
+            ? product.availableSizes.first
+            : null);
+    _selectedColor =
+        _selectedVariant?.color ??
+        (product.availableColors.isNotEmpty
+            ? product.availableColors.first
+            : null);
   }
 
   Future<void> _loadProductDetails() async {
@@ -113,7 +119,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   void _syncVariantImage(ProductVariantEntity? variant) {
-    if (variant == null || variant.imageId == null || variant.imageId!.isEmpty) {
+    if (variant == null ||
+        variant.imageId == null ||
+        variant.imageId!.isEmpty) {
       return;
     }
 
@@ -140,10 +148,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return _product.effectiveUnitPrice;
   }
 
-  String get _currentDisplayPrice =>
-      _currentUnitPrice > 0
-          ? 'JD ${_currentUnitPrice.toStringAsFixed(2)}'
-          : _product.price;
+  String get _currentDisplayPrice => _currentUnitPrice > 0
+      ? 'JD ${_currentUnitPrice.toStringAsFixed(2)}'
+      : _product.price;
 
   double? get _currentCompareAtPrice {
     if (_selectedVariant?.compareAtPrice != null &&
@@ -154,25 +161,25 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   String? get _currentOldPrice =>
-      _currentCompareAtPrice != null && _currentCompareAtPrice! > _currentUnitPrice
-          ? 'JD ${_currentCompareAtPrice!.toStringAsFixed(2)}'
-          : null;
+      _currentCompareAtPrice != null &&
+          _currentCompareAtPrice! > _currentUnitPrice
+      ? 'JD ${_currentCompareAtPrice!.toStringAsFixed(2)}'
+      : null;
 
   int? get _currentStockQuantity =>
       _selectedVariant?.stockQuantity ?? _product.stockQuantity;
 
-  bool get _isOutOfStock =>
-      _selectedVariant != null
-          ? _selectedVariant!.isOutOfStock
-          : _product.isOutOfStock;
+  bool get _isOutOfStock => _selectedVariant != null
+      ? _selectedVariant!.isOutOfStock
+      : _product.isOutOfStock;
 
   ProductDetailArgs get _resolvedProduct => _product.copyWith(
-        price: _currentDisplayPrice,
-        unitPrice: _currentUnitPrice,
-        oldPrice: _currentOldPrice,
-        compareAtPrice: _currentCompareAtPrice,
-        stockQuantity: _currentStockQuantity,
-      );
+    price: _currentDisplayPrice,
+    unitPrice: _currentUnitPrice,
+    oldPrice: _currentOldPrice,
+    compareAtPrice: _currentCompareAtPrice,
+    stockQuantity: _currentStockQuantity,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -200,9 +207,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 SliverToBoxAdapter(
                   child: ProductHeader(
                     product: displayedProduct,
-                    isFavorite: _favoritesController.isFavorite(displayedProduct.id),
-                    isFavoriteUpdating:
-                        _favoritesController.isUpdating(displayedProduct.id),
+                    isFavorite: _favoritesController.isFavorite(
+                      displayedProduct.id,
+                    ),
+                    isFavoriteUpdating: _favoritesController.isUpdating(
+                      displayedProduct.id,
+                    ),
                     onFavoriteTap: () => _toggleFavorite(displayedProduct),
                     selectedImageIndex: _selectedImageIndex,
                     onImageSelected: (index) =>

@@ -67,8 +67,9 @@ class CartItemEntity {
 
   double get unitPrice => activePrice;
   double get totalPrice => activePrice * quantity;
-  String get effectiveVariantId =>
-      variantId.isNotEmpty ? variantId : (productId.isNotEmpty ? productId : id);
+  String get effectiveVariantId => variantId.isNotEmpty
+      ? variantId
+      : (productId.isNotEmpty ? productId : id);
 
   CartItemEntity copyWith({
     String? id,

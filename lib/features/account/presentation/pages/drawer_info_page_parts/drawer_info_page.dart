@@ -17,10 +17,7 @@ class DrawerInfoPage extends StatelessWidget {
         showSearch: false,
         leading: IconButton(
           onPressed: () => AppNavigation.popOrGo(context),
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: Colors.white,
-          ),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
         ),
       ),
       body: ListView(

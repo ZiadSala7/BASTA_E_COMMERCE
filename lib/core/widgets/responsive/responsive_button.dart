@@ -25,8 +25,10 @@ class ResponsiveButton extends StatelessWidget {
     final screenWidth = ResponsiveUtils.getScreenWidth(context);
 
     // Determine button dimensions based on screen size
-    double buttonHeight = height ?? ResponsiveUtils.getResponsiveSize(context, 56);
-    double buttonMinWidth = minWidth ?? ResponsiveUtils.getResponsiveSize(context, 120);
+    double buttonHeight =
+        height ?? ResponsiveUtils.getResponsiveSize(context, 56);
+    double buttonMinWidth =
+        minWidth ?? ResponsiveUtils.getResponsiveSize(context, 120);
 
     // Adjust for very small screens
     if (screenWidth < 360) {
@@ -80,8 +82,10 @@ class ResponsiveOutlinedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = ResponsiveUtils.getScreenWidth(context);
 
-    double buttonHeight = height ?? ResponsiveUtils.getResponsiveSize(context, 56);
-    double buttonMinWidth = minWidth ?? ResponsiveUtils.getResponsiveSize(context, 120);
+    double buttonHeight =
+        height ?? ResponsiveUtils.getResponsiveSize(context, 56);
+    double buttonMinWidth =
+        minWidth ?? ResponsiveUtils.getResponsiveSize(context, 120);
 
     if (screenWidth < 360) {
       buttonHeight = buttonHeight * 0.9;

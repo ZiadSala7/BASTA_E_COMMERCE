@@ -5,10 +5,7 @@ import '../../../../core/utils/assets.dart';
 class LogoWidget extends StatelessWidget {
   final double size;
 
-  const LogoWidget({
-    super.key,
-    this.size = 136.0,
-  });
+  const LogoWidget({super.key, this.size = 136.0});
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +39,7 @@ class LogoWidget extends StatelessWidget {
       padding: EdgeInsets.all(size * 0.08),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size * 0.18),
-        child: Image.asset(
-          Assets.imagesPlayStore512,
-          fit: BoxFit.contain,
-        ),
+        child: Image.asset(Assets.imagesPlayStore512, fit: BoxFit.contain),
       ),
     );
   }

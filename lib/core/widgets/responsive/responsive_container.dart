@@ -54,10 +54,8 @@ class ResponsiveContainer extends StatelessWidget {
       padding: padding,
       margin: margin,
       alignment: alignment,
-      decoration: decoration ??
-          (color != null
-              ? BoxDecoration(color: color)
-              : null),
+      decoration:
+          decoration ?? (color != null ? BoxDecoration(color: color) : null),
       child: child,
     );
   }

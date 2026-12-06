@@ -50,11 +50,10 @@ class CheckoutApiClient {
     String? couponCode,
   ) {
     final normalizedCoupon = couponCode?.trim();
-    final phone = (address['phone'] ?? address['phoneNumber'] ?? '').toString().trim();
-    final addressWithPhone = {
-      ...address,
-      if (phone.isNotEmpty) 'phone': phone,
-    };
+    final phone = (address['phone'] ?? address['phoneNumber'] ?? '')
+        .toString()
+        .trim();
+    final addressWithPhone = {...address, if (phone.isNotEmpty) 'phone': phone};
 
     return {
       'addressData': addressWithPhone,

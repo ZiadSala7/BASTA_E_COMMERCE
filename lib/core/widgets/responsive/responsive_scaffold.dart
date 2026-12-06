@@ -51,7 +51,9 @@ class ResponsiveScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: backgroundColor,
-      appBar: appBar is PreferredSizeWidget ? appBar as PreferredSizeWidget : null,
+      appBar: appBar is PreferredSizeWidget
+          ? appBar as PreferredSizeWidget
+          : null,
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,
       bottomNavigationBar: bottomNavigationBar,
@@ -72,10 +74,7 @@ class ResponsiveScaffold extends StatelessWidget {
             );
           } else {
             // Mobile/Tablet: full width with padding
-            return Padding(
-              padding: padding,
-              child: body,
-            );
+            return Padding(padding: padding, child: body);
           }
         },
       ),

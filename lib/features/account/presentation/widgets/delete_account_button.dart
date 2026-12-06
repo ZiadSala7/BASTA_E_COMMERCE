@@ -16,7 +16,9 @@ class DeleteAccountButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final dangerColor = isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+    final dangerColor = isDark
+        ? const Color(0xFFF87171)
+        : const Color(0xFFDC2626);
 
     return TextButton.icon(
       onPressed: isLoading ? null : () => _confirmDeleteAccount(context),
@@ -29,11 +31,7 @@ class DeleteAccountButton extends StatelessWidget {
                 color: dangerColor,
               ),
             )
-          : Icon(
-              Icons.delete_forever_outlined,
-              color: dangerColor,
-              size: 20,
-            ),
+          : Icon(Icons.delete_forever_outlined, color: dangerColor, size: 20),
       label: Text(
         l10n.deleteAccount,
         style: GoogleFonts.cairo(
@@ -45,9 +43,7 @@ class DeleteAccountButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: dangerColor,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -61,9 +57,7 @@ class DeleteAccountButton extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         backgroundColor: colorScheme.surface,
         titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
         contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 24),

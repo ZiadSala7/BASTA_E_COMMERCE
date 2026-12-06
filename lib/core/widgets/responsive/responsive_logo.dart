@@ -24,8 +24,7 @@ class ResponsiveLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final responsiveSize =
-        ResponsiveUtils.getResponsiveSize(context, baseSize);
+    final responsiveSize = ResponsiveUtils.getResponsiveSize(context, baseSize);
 
     double finalSize = responsiveSize;
 
@@ -47,10 +46,7 @@ class ResponsiveLogo extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withOpacity(0.2),
             blurRadius: ResponsiveUtils.getResponsiveSize(context, 30),
-            offset: Offset(
-              0,
-              ResponsiveUtils.getResponsiveSize(context, 10),
-            ),
+            offset: Offset(0, ResponsiveUtils.getResponsiveSize(context, 10)),
           ),
         ],
       ),

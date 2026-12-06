@@ -70,15 +70,13 @@ class _SplashContentState extends State<SplashContent>
       ),
     );
 
-    _textSlide = Tween<Offset>(
-      begin: const Offset(0, 0.25),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _mainCtrl,
-        curve: const Interval(0.35, 0.8, curve: Curves.easeOutCubic),
-      ),
-    );
+    _textSlide = Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _mainCtrl,
+            curve: const Interval(0.35, 0.8, curve: Curves.easeOutCubic),
+          ),
+        );
 
     // ── Footer / Loader Reveal (55% -> 100%) ─────────────────────────────
     _footerOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -107,11 +105,7 @@ class _SplashContentState extends State<SplashContent>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFFFFF),
-              Color(0xFFF8FAFD),
-              Color(0xFFEFF4FC),
-            ],
+            colors: [Color(0xFFFFFFFF), Color(0xFFF8FAFD), Color(0xFFEFF4FC)],
             stops: [0.0, 0.5, 1.0],
           ),
         ),

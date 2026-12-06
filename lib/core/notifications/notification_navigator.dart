@@ -22,17 +22,22 @@ class NotificationNavigator {
     final type = data['type']?.toString().toUpperCase() ?? '';
     final title = data['title']?.toString() ?? '';
     final body = data['body']?.toString() ?? data['message']?.toString() ?? '';
-    final id = data['id']?.toString() ?? data['notificationId']?.toString() ?? '';
+    final id =
+        data['id']?.toString() ?? data['notificationId']?.toString() ?? '';
 
     final lowerPath = path.toLowerCase();
     if (lowerPath == '/notification-details' ||
         lowerPath == '/notifications/details' ||
-        (lowerPath.isEmpty && (title.isNotEmpty || body.isNotEmpty) && type == 'SYSTEM')) {
+        (lowerPath.isEmpty &&
+            (title.isNotEmpty || body.isNotEmpty) &&
+            type == 'SYSTEM')) {
       if (title.isNotEmpty || body.isNotEmpty) {
         sl<GoRouter>().push(
           AppRoutes.notificationDetails,
           extra: AppNotificationEntity(
-            id: id.isNotEmpty ? id : 'push_${DateTime.now().millisecondsSinceEpoch}',
+            id: id.isNotEmpty
+                ? id
+                : 'push_${DateTime.now().millisecondsSinceEpoch}',
             type: type.isNotEmpty ? type : 'SYSTEM',
             title: title.isNotEmpty ? title : 'إشعار جديد',
             message: body,

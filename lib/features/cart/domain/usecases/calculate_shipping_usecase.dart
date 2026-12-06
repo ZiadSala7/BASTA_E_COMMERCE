@@ -5,7 +5,7 @@ class CalculateShippingUseCase {
   final ShippingRepository _repository;
 
   const CalculateShippingUseCase({required ShippingRepository repository})
-      : _repository = repository;
+    : _repository = repository;
 
   Future<ShippingRateEntity> call({
     required String city,

@@ -1,7 +1,7 @@
 // ignore_for_file: prefer_single_quotes
 class Assets {
   Assets._();
-  
+
   /// Assets for imagesPlayStore512
   /// assets/images/play_store_512.png
   static const String imagesPlayStore512 = "assets/images/play_store_512.png";

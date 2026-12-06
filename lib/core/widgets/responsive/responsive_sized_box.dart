@@ -16,10 +16,12 @@ class ResponsiveSizedBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final responsiveWidth =
-        width > 0 ? ResponsiveUtils.getResponsiveSize(context, width) : 0.0;
-    final responsiveHeight =
-        height > 0 ? ResponsiveUtils.getResponsiveSize(context, height) : 0.0;
+    final responsiveWidth = width > 0
+        ? ResponsiveUtils.getResponsiveSize(context, width)
+        : 0.0;
+    final responsiveHeight = height > 0
+        ? ResponsiveUtils.getResponsiveSize(context, height)
+        : 0.0;
 
     return SizedBox(
       width: responsiveWidth,

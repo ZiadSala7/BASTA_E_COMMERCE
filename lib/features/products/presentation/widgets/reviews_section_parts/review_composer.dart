@@ -25,7 +25,9 @@ class _ReviewComposer extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.8)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.8),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +72,10 @@ class _ReviewComposer extends StatelessWidget {
                 ar: 'شارك تجربتك مع هذا المنتج (الجودة، الحجم، التوصيل)...',
                 en: 'Share your experience with this product...',
               ),
-              hintStyle: GoogleFonts.cairo(fontSize: 12, color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7)),
+              hintStyle: GoogleFonts.cairo(
+                fontSize: 12,
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+              ),
               filled: true,
               fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
@@ -83,7 +88,9 @@ class _ReviewComposer extends StatelessWidget {
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.8)),
+                borderSide: BorderSide(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.8),
+                ),
               ),
             ),
           ),

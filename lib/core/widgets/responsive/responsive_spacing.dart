@@ -10,7 +10,8 @@ class ResponsiveSpacing {
   static Widget get medium => const ResponsiveSpacingWidget(baseSpacing: 8.0);
 
   /// Standard spacing (16pt base)
-  static Widget get standard => const ResponsiveSpacingWidget(baseSpacing: 16.0);
+  static Widget get standard =>
+      const ResponsiveSpacingWidget(baseSpacing: 16.0);
 
   /// Large spacing (24pt base)
   static Widget get large => const ResponsiveSpacingWidget(baseSpacing: 24.0);
@@ -30,15 +31,14 @@ class ResponsiveSpacing {
 class ResponsiveSpacingWidget extends StatelessWidget {
   final double baseSpacing;
 
-  const ResponsiveSpacingWidget({
-    super.key,
-    required this.baseSpacing,
-  });
+  const ResponsiveSpacingWidget({super.key, required this.baseSpacing});
 
   @override
   Widget build(BuildContext context) {
-    final responsiveSpacing =
-        ResponsiveUtils.getResponsiveSpacing(context, baseSpacing);
+    final responsiveSpacing = ResponsiveUtils.getResponsiveSpacing(
+      context,
+      baseSpacing,
+    );
     return SizedBox(height: responsiveSpacing);
   }
 }

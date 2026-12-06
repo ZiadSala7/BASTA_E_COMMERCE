@@ -203,7 +203,11 @@ class ResponsiveTestPage extends StatelessWidget {
             fontSize: 14,
           ),
           ResponsiveText(
-            'Type: ${ResponsiveUtils.isMobile(context) ? "Mobile" : ResponsiveUtils.isTablet(context) ? "Tablet" : "Desktop"}',
+            'Type: ${ResponsiveUtils.isMobile(context)
+                ? "Mobile"
+                : ResponsiveUtils.isTablet(context)
+                ? "Tablet"
+                : "Desktop"}',
             fontSize: 14,
           ),
         ],

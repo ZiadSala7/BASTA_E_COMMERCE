@@ -244,10 +244,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
                 isAddingToCart: _addingProductIds.contains(product.id),
                 onTap: () {
                   final detail = _detailArgs(product);
-                  context.push(
-                    AppRoutes.productDetail,
-                    extra: detail,
-                  );
+                  context.push(AppRoutes.productDetail, extra: detail);
                 },
                 onFavoriteTap: () => _toggleFavorite(product),
                 onAddToCart: () => _addProductToCart(product),

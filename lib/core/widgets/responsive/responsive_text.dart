@@ -28,10 +28,13 @@ class ResponsiveText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final responsiveFontSize =
-        ResponsiveUtils.getResponsiveFontSize(context, fontSize);
+    final responsiveFontSize = ResponsiveUtils.getResponsiveFontSize(
+      context,
+      fontSize,
+    );
 
-    final textStyle = style ??
+    final textStyle =
+        style ??
         TextStyle(
           fontSize: responsiveFontSize,
           fontWeight: fontWeight,

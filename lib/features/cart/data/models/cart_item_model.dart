@@ -137,8 +137,8 @@ class CartItemModel extends CartItemEntity {
     final attributes = json['attributes'] is Map
         ? Map<String, dynamic>.from(json['attributes'] as Map)
         : (product['attributes'] is Map
-            ? Map<String, dynamic>.from(product['attributes'] as Map)
-            : null);
+              ? Map<String, dynamic>.from(product['attributes'] as Map)
+              : null);
 
     final color = _nullableText(
       json['color'] ?? attributes?['color'] ?? attributes?['Color'],
@@ -153,11 +153,13 @@ class CartItemModel extends CartItemEntity {
 
     final imageUrl = _extractImageUrl(json, product, imagesList);
 
-    final rawPrice = json['price'] ??
+    final rawPrice =
+        json['price'] ??
         json['unitPrice'] ??
         json['unit_price'] ??
         product['price'];
-    final rawActivePrice = json['activePrice'] ??
+    final rawActivePrice =
+        json['activePrice'] ??
         json['active_price'] ??
         json['salePrice'] ??
         json['sale_price'] ??
@@ -212,7 +214,8 @@ class CartItemModel extends CartItemEntity {
             json['variant_image_id'] ??
             product['variantImageId'],
       ),
-      isSaleActive: json['isSaleActive'] == true ||
+      isSaleActive:
+          json['isSaleActive'] == true ||
           json['is_sale_active'] == true ||
           product['isSaleActive'] == true,
       storeId: _nullableText(
@@ -333,8 +336,7 @@ class CartItemModel extends CartItemEntity {
     Map<String, dynamic> product,
     List<ProductImageModel> imagesList,
   ) {
-    final variantImageId =
-        json['variantImageId'] ?? json['variant_image_id'];
+    final variantImageId = json['variantImageId'] ?? json['variant_image_id'];
     if (variantImageId != null && imagesList.isNotEmpty) {
       for (final img in imagesList) {
         if (img.id == variantImageId.toString() && img.imageUrl.isNotEmpty) {

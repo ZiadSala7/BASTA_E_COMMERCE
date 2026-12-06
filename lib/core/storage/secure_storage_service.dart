@@ -6,10 +6,7 @@ class SecureStorageService {
   SecureStorageService({FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
 
-  Future<void> writeString({
-    required String key,
-    required String value,
-  }) async {
+  Future<void> writeString({required String key, required String value}) async {
     await _storage.write(key: key, value: value);
   }
 

@@ -57,11 +57,12 @@ class DeepLinkHandler {
 
     // 2. Check for Referral Registration Deep Link
     final isRegisterLink = path == '/register' || path == '/register/';
-    final refCode = (uri.queryParameters['ref'] ??
-            uri.queryParameters['refCode'] ??
-            uri.queryParameters['referralCode'])
-        ?.trim()
-        .toUpperCase();
+    final refCode =
+        (uri.queryParameters['ref'] ??
+                uri.queryParameters['refCode'] ??
+                uri.queryParameters['referralCode'])
+            ?.trim()
+            .toUpperCase();
 
     if (!isRegisterLink || refCode == null || refCode.isEmpty) return;
 
