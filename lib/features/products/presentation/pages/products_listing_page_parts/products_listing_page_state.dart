@@ -2,6 +2,7 @@ part of '../products_listing_page.dart';
 
 class _ProductsListingPageState extends State<ProductsListingPage> {
   static const int _pageLimit = 10;
+  static const Duration _searchDebounce = Duration(milliseconds: 400);
 
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -22,6 +23,11 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   bool _hasMore = true;
   String? _errorMessage;
   int _page = 1;
+  Timer? _searchDebounceTimer;
+
+  /// Bumped on every first-page load so answers to older requests (a
+  /// previous search, or a "load more" still in flight) are dropped.
+  int _loadGeneration = 0;
 
   String? get _categorySlug => widget.args?.categorySlug;
   String? get _storeSlug => widget.args?.storeSlug ?? widget.storeId;
@@ -43,6 +49,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
 
   @override
   void dispose() {
+    _searchDebounceTimer?.cancel();
     _searchController.dispose();
     _scrollController
       ..removeListener(_onScroll)
@@ -51,25 +58,28 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   }
 
   Future<void> _loadFirstPage() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _page = 1;
       _products.clear();
       _hasMore = true;
       _errorMessage = null;
       _isLoadingInitial = true;
+      _isLoadingMore = false;
     });
 
     try {
-      final products = await _fetchPage(_page);
-      if (!mounted) return;
+      final products = await _fetchPage(1);
+      if (!mounted || generation != _loadGeneration) return;
 
       setState(() {
-        _products.addAll(products);
-        _hasMore = products.length == _pageLimit;
+        // The backend ignores `limit`, so a page's size says nothing about
+        // whether more exist: keep going until a page brings nothing new.
+        _hasMore = _addNewProducts(products) > 0;
         _isLoadingInitial = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
 
       setState(() {
         _errorMessage = _cleanError(error);
@@ -86,19 +96,19 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       _errorMessage = null;
     });
 
+    final generation = _loadGeneration;
     try {
       final nextPage = _page + 1;
       final products = await _fetchPage(nextPage);
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
 
       setState(() {
         _page = nextPage;
-        _products.addAll(products);
-        _hasMore = products.length == _pageLimit;
+        _hasMore = _addNewProducts(products) > 0;
         _isLoadingMore = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
 
       setState(() {
         _errorMessage = _cleanError(error);
@@ -111,9 +121,34 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
     return _getProducts(
       categorySlug: _categorySlug,
       storeSlug: _storeSlug,
+      search: _searchQuery,
       page: page,
       limit: _pageLimit,
     );
+  }
+
+  /// Appends the products not already listed (by id) and returns how many
+  /// were new.
+  int _addNewProducts(List<HomeProductEntity> products) {
+    final knownIds = _products.map((product) => product.id).toSet();
+    var added = 0;
+    for (final product in products) {
+      if (knownIds.add(product.id)) {
+        _products.add(product);
+        added++;
+      }
+    }
+    return added;
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounceTimer?.cancel();
+    _searchDebounceTimer = Timer(_searchDebounce, () {
+      final query = value.trim();
+      if (!mounted || query == _searchQuery) return;
+      _searchQuery = query;
+      _loadFirstPage();
+    });
   }
 
   void _onScroll() {
@@ -145,7 +180,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
               ar: 'ابحث عن المنتجات...',
               en: 'Search products...',
             ),
-            onSearchChanged: (value) => setState(() => _searchQuery = value),
+            onSearchChanged: _onSearchChanged,
             actions: [
               IconButton(
                 onPressed: _showFilterBottomSheet,
@@ -257,12 +292,8 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   }
 
   List<HomeProductEntity> _filteredProducts() {
+    // Search is done by the server; price and sale filters stay local.
     final products = _products.where((product) {
-      if (_searchQuery.isNotEmpty) {
-        final searchLower = _searchQuery.toLowerCase();
-        if (!product.name.toLowerCase().contains(searchLower)) return false;
-      }
-
       if (_showOnlySales && !product.hasDiscount) return false;
 
       final price = product.price ?? 0;
@@ -271,7 +302,15 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       return true;
     }).toList();
 
-    products.sort(_sortProducts);
+    // Ties keep the server's order (List.sort is not stable).
+    final serverOrder = {
+      for (var i = 0; i < _products.length; i++) _products[i].id: i,
+    };
+    products.sort((a, b) {
+      final byRule = _sortProducts(a, b);
+      if (byRule != 0) return byRule;
+      return serverOrder[a.id]!.compareTo(serverOrder[b.id]!);
+    });
     return products;
   }
 
@@ -287,8 +326,16 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
         return bDiscount.compareTo(aDiscount);
       case 'newest':
       default:
-        return b.id.compareTo(a.id);
+        return _compareNewestFirst(a.createdAt, b.createdAt);
     }
+  }
+
+  /// Newest first; products without a date go last.
+  static int _compareNewestFirst(DateTime? a, DateTime? b) {
+    if (a == null && b == null) return 0;
+    if (a == null) return 1;
+    if (b == null) return -1;
+    return b.compareTo(a);
   }
 
   ProductDetailArgs _detailArgs(HomeProductEntity product) {
@@ -399,6 +446,8 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   }
 
   void _clearFilters() {
+    _searchDebounceTimer?.cancel();
+    final hadSearch = _searchQuery.isNotEmpty;
     setState(() {
       _searchQuery = '';
       _searchController.clear();
@@ -407,5 +456,6 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       _maxPrice = 10000;
       _showOnlySales = false;
     });
+    if (hadSearch) _loadFirstPage();
   }
 }

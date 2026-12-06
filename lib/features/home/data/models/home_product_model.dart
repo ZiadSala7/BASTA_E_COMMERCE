@@ -12,6 +12,7 @@ class HomeProductModel extends HomeProductEntity {
     required super.imageUrl,
     super.storeName,
     super.storeSlug,
+    super.createdAt,
   });
 
   factory HomeProductModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +32,7 @@ class HomeProductModel extends HomeProductEntity {
       imageUrl: _imageUrlFromJson(json),
       storeName: _nullableText(json['storeName'] ?? json['store_name']),
       storeSlug: _nullableText(json['storeSlug'] ?? json['store_slug']),
+      createdAt: _dateFromJson(json['createdAt'] ?? json['created_at']),
     );
   }
 
@@ -38,6 +40,11 @@ class HomeProductModel extends HomeProductEntity {
     if (value == null) return null;
     if (value is num) return value.toDouble();
     return double.tryParse(value.toString());
+  }
+
+  static DateTime? _dateFromJson(Object? value) {
+    if (value == null) return null;
+    return DateTime.tryParse(value.toString().trim());
   }
 
   static String? _nullableText(Object? value) {
