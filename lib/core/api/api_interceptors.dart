@@ -1,9 +1,27 @@
 import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
 
+import '../auth/session_cleanup.dart';
 import '../auth/session_token_store.dart';
 import '../di/service_locator.dart';
+import '../utils/app_router.dart';
+import 'endpoints.dart';
 
 class ApiInterceptors extends Interceptor {
+  /// Auth calls answer 401 for wrong credentials; that is not an expired session.
+  static const List<String> _authPaths = [
+    Endpoints.login,
+    Endpoints.socialLogin,
+    Endpoints.register,
+    Endpoints.forgotPassword,
+    Endpoints.resetPassword,
+    Endpoints.confirmEmail,
+    Endpoints.resendConfirmation,
+    Endpoints.changePassword,
+  ];
+
+  bool _isHandlingExpiredSession = false;
+
   @override
   void onRequest(
     RequestOptions options,
@@ -26,12 +44,34 @@ class ApiInterceptors extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode == 401) {
-      if (sl.isRegistered<SessionTokenStore>()) {
-        await sl<SessionTokenStore>().clearToken();
-      }
+    final sentToken = err.requestOptions.headers.containsKey('Authorization');
+    if (err.response?.statusCode == 401 &&
+        sentToken &&
+        !_isAuthRequest(err.requestOptions.path)) {
+      await _handleExpiredSession();
     }
 
     handler.next(err);
+  }
+
+  bool _isAuthRequest(String path) =>
+      _authPaths.any((authPath) => path.endsWith(authPath));
+
+  Future<void> _handleExpiredSession() async {
+    if (_isHandlingExpiredSession) return;
+    _isHandlingExpiredSession = true;
+    try {
+      if (sl.isRegistered<SessionTokenStore>()) {
+        await sl<SessionTokenStore>().clearToken();
+      }
+      await clearUserSessionData();
+      if (sl.isRegistered<GoRouter>()) {
+        sl<GoRouter>().go(AppRoutes.login);
+      }
+    } catch (_) {
+      // Navigation is best effort; the cleared token already ends the session.
+    } finally {
+      _isHandlingExpiredSession = false;
+    }
   }
 }

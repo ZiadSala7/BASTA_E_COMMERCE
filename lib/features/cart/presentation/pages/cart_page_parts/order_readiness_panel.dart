@@ -11,8 +11,10 @@ class _OrderReadinessPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return SizedBox(
-      height: 170,
+    // A minimum, not a fixed height: the description wraps to two lines on
+    // narrow phones and with larger system text sizes.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 170),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(

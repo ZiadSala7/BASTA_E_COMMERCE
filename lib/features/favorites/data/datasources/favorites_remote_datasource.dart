@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+
+import '../../../../core/api/api_error.dart';
 import '../../../../core/api/dio_consumer.dart';
 import '../../../../core/api/endpoints.dart';
 import '../../../home/data/models/home_product_model.dart';

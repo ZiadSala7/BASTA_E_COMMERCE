@@ -36,43 +36,50 @@ class _ActiveFiltersBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest.withValues(
-                alpha: 0.42,
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: sortBy,
-                dropdownColor: colorScheme.surface,
-                style: GoogleFonts.cairo(
-                  fontSize: 13,
-                  color: colorScheme.onSurface,
+          // Flexible + isExpanded lets long sort labels ellipsize on narrow
+          // phones instead of pushing "Clear filters" off screen.
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.42,
                 ),
-                onChanged: (value) {
-                  if (value != null) onSortChanged(value);
-                },
-                items: ['newest', 'price_low', 'price_high', 'sale'].map((
-                  value,
-                ) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(
-                      _getSortLabel(value, l10n),
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        color: colorScheme.onSurface,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: sortBy,
+                  dropdownColor: colorScheme.surface,
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    color: colorScheme.onSurface,
+                  ),
+                  onChanged: (value) {
+                    if (value != null) onSortChanged(value);
+                  },
+                  items: ['newest', 'price_low', 'price_high', 'sale'].map((
+                    value,
+                  ) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(
+                        _getSortLabel(value, l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          color: colorScheme.onSurface,
+                        ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           TextButton(
             onPressed: onClearFilters,
             child: Text(

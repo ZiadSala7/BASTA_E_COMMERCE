@@ -187,40 +187,15 @@ class BottomActionBar extends StatelessWidget {
                       Expanded(
                         child: SizedBox(
                           height: 48,
-                          child: ElevatedButton.icon(
+                          // Icon + Flexible label: the label ellipsizes on narrow
+                          // phones instead of overflowing the button.
+                          child: ElevatedButton(
                             onPressed:
                                 (isAddingToCart ||
                                     isOutOfStock ||
                                     onAddToCart == null)
                                 ? null
                                 : onAddToCart,
-                            icon: isAddingToCart
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.add_shopping_cart_rounded,
-                                    size: 17,
-                                  ),
-                            label: Text(
-                              isOutOfStock
-                                  ? l10n.pick(ar: 'نفذ', en: 'Sold Out')
-                                  : l10n.pick(
-                                      ar: 'أضف للسلة',
-                                      en: 'Add to Cart',
-                                    ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.cairo(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -231,6 +206,53 @@ class BottomActionBar extends StatelessWidget {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
                               ),
+                            ),
+                            // On the narrowest phones there is no room for the cart icon,
+                            // so only the label is shown.
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final showIcon = constraints.maxWidth >= 72;
+                                return Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (showIcon || isAddingToCart) ...[
+                                      isAddingToCart
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.add_shopping_cart_rounded,
+                                              size: 17,
+                                            ),
+                                      const SizedBox(width: 4),
+                                    ],
+                                    Flexible(
+                                      child: Text(
+                                        isOutOfStock
+                                            ? l10n.pick(
+                                                ar: 'نفذ',
+                                                en: 'Sold Out',
+                                              )
+                                            : l10n.pick(
+                                                ar: 'أضف للسلة',
+                                                en: 'Add to Cart',
+                                              ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                         ),

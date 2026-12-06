@@ -57,6 +57,9 @@ class OrderItemEntity {
 
 class OrderEntity {
   final String id;
+
+  /// Human-facing number such as `ORD-2026-0042` (matches invoices/support).
+  final String? orderNumber;
   final String status;
   final String paymentStatus;
   final String paymentMethod;
@@ -72,6 +75,7 @@ class OrderEntity {
 
   const OrderEntity({
     required this.id,
+    this.orderNumber,
     required this.status,
     required this.paymentStatus,
     required this.paymentMethod,
@@ -85,6 +89,13 @@ class OrderEntity {
     this.shippingAddress,
     this.items = const [],
   });
+
+  /// What to show the customer: the order number, else a short id.
+  String get displayNumber {
+    final number = orderNumber?.trim() ?? '';
+    if (number.isNotEmpty) return number;
+    return id.length <= 8 ? id.toUpperCase() : id.substring(0, 8).toUpperCase();
+  }
 
   double get subtotal => items.isNotEmpty
       ? items.fold(0.0, (sum, item) => sum + item.totalPrice)

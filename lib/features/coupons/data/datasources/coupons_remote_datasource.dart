@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/api/api_error.dart';
 import '../../../../core/api/dio_consumer.dart';
 import '../../../../core/api/endpoints.dart';
 import '../models/coupon_model.dart';
@@ -74,24 +75,5 @@ class CouponsRemoteDataSourceImpl implements CouponsRemoteDataSource {
     return <String, dynamic>{};
   }
 
-  String _messageFromDio(DioException error) {
-    final map = _asMap(error.response?.data);
-    final message = map['message']?.toString();
-    if (message != null && message.isNotEmpty) return message;
-
-    final apiError = map['error']?.toString();
-    if (apiError != null && apiError.isNotEmpty) return apiError;
-
-    if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return 'The server took too long to respond. Please try again.';
-    }
-
-    if (error.type == DioExceptionType.connectionError) {
-      return 'Unable to reach the server. Check your internet connection.';
-    }
-
-    return error.message ?? 'Failed to load coupons.';
-  }
+  String _messageFromDio(DioException error) => apiErrorMessage(error);
 }

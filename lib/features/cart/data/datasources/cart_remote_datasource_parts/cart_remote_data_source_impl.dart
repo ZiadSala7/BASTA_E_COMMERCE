@@ -15,7 +15,11 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
       log('Get cart request failed', error: error, stackTrace: stackTrace);
       throw Exception(_messageFromDio(error, fallback: 'Could not load cart.'));
     } catch (error, stackTrace) {
-      log('Unexpected error getting cart', error: error, stackTrace: stackTrace);
+      log(
+        'Unexpected error getting cart',
+        error: error,
+        stackTrace: stackTrace,
+      );
       throw Exception('Could not load cart: $error');
     }
   }
@@ -49,10 +53,7 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
         'quantity': quantity,
       };
 
-      final response = await _dioConsumer.post(
-        Endpoints.cartItems,
-        data: data,
-      );
+      final response = await _dioConsumer.post(Endpoints.cartItems, data: data);
       final resData = _asMap(response.data);
       return resData['data'] ?? resData;
     } on DioException catch (error, stackTrace) {
@@ -155,32 +156,6 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
     return <String, dynamic>{};
   }
 
-  String _messageFromDio(DioException error, {required String fallback}) {
-    final data = error.response?.data;
-    if (data is Map) {
-      final message = data['message']?.toString();
-      if (message != null && message.trim().isNotEmpty) return message.trim();
-
-      final errorValue = data['error']?.toString();
-      if (errorValue != null && errorValue.trim().isNotEmpty) {
-        return errorValue.trim();
-      }
-    }
-
-    if (error.response?.statusCode == 401) {
-      return 'Please log in to view your cart.';
-    }
-
-    if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return 'The server took too long to respond. Please try again.';
-    }
-
-    if (error.type == DioExceptionType.connectionError) {
-      return 'Unable to reach the server. Check your internet connection.';
-    }
-
-    return error.message ?? fallback;
-  }
+  String _messageFromDio(DioException error, {required String fallback}) =>
+      apiErrorMessage(error, fallback: fallback);
 }

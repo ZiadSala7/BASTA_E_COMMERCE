@@ -23,26 +23,9 @@ class PaymentVerificationApiClient {
         'orderId': orderId,
       });
 
-      dynamic responseData;
-      try {
-        final response = await _dio.get(endpoint);
-        responseData = response.data;
-      } on DioException catch (dioErr) {
-        if (dioErr.response?.statusCode == 404 ||
-            dioErr.response?.statusCode == 405) {
-          // Fallback to POST /api/payments/verify if legacy route is used
-          final postResponse = await _dio.post(
-            'api/payments/verify',
-            data: {'orderId': orderId},
-          );
-          responseData = postResponse.data;
-        } else {
-          rethrow;
-        }
-      }
+      final response = await _dio.get(endpoint);
+      final body = responseMap(response.data);
 
-      final body = responseMap(responseData);
-      
       // If status is 'pending', wait 2.5s and retry verification (matching website CheckoutCallback)
       if (body['status']?.toString().toLowerCase().trim() == 'pending') {
         logPayment('Verify status pending, waiting 2.5s before retry...', {

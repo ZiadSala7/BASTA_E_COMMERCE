@@ -192,33 +192,41 @@ class ProfileReferralCard extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.pick(
-                                    ar: 'رمز الدعوة الخاص بك',
-                                    en: 'Your Referral Code',
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.pick(
+                                      ar: 'رمز الدعوة الخاص بك',
+                                      en: 'Your Referral Code',
+                                    ),
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: colorScheme.onSurfaceVariant,
+                                  const SizedBox(height: 2),
+                                  // Keep the whole referral code visible: scale it down on narrow
+                                  // screens instead of cutting it off.
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      code,
+                                      maxLines: 1,
+                                      style: GoogleFonts.spaceMono(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 2.5,
+                                        color: primary,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  code,
-                                  style: GoogleFonts.spaceMono(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 2.5,
-                                    color: primary,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                            const Spacer(),
                             // Copy button
                             ElevatedButton.icon(
                               onPressed: () => _copyToClipboard(context, code),

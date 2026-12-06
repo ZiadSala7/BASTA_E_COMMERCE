@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../../core/auth/session_cleanup.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/entities/profile_update_result.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -241,34 +242,31 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
+    // The backend has no logout route (POST /api/users/logout returns 404);
+    // JWTs are stateless, so ending the session is entirely client-side.
     try {
-      await _remoteDataSource.logout();
+      await _firebaseSocialAuthDataSource.signOut();
     } catch (_) {
-      // Stateless JWT logout is satisfied once the local token is cleared.
-    } finally {
-      try {
-        await _firebaseSocialAuthDataSource.signOut();
-      } catch (_) {
-        // Local session clearing must still complete if Firebase sign-out fails.
-      }
-      await _localDataSource.clearToken();
-      await _localDataSource.clearUser();
+      // Local session clearing must still complete if Firebase sign-out fails.
     }
+    await clearUserSessionData();
+    await _localDataSource.clearToken();
+    await _localDataSource.clearUser();
   }
 
   @override
   Future<void> deleteAccount() async {
+    // If the server refuses, keep the session so the user sees the error and
+    // can retry, instead of being signed out with the account still alive.
+    await _remoteDataSource.deleteAccount();
     try {
-      await _remoteDataSource.deleteAccount();
-    } finally {
-      try {
-        await _firebaseSocialAuthDataSource.signOut();
-      } catch (_) {
-        // Local session clearing must still complete if Firebase sign-out fails.
-      }
-      await _localDataSource.clearToken();
-      await _localDataSource.clearUser();
+      await _firebaseSocialAuthDataSource.signOut();
+    } catch (_) {
+      // Local session clearing must still complete if Firebase sign-out fails.
     }
+    await clearUserSessionData();
+    await _localDataSource.clearToken();
+    await _localDataSource.clearUser();
   }
 
   UserEntity? _userFromToken(String token) {

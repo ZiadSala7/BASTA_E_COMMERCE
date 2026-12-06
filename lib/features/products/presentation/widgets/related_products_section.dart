@@ -13,7 +13,6 @@ import '../../../favorites/domain/services/favorites_controller.dart';
 import '../../../home/domain/entities/home_product_entity.dart';
 import '../../../home/domain/usecases/get_home_products_usecase.dart';
 import '../models/product_detail_args.dart';
-import '../pages/product_detail_page.dart' show ProductDetailPage;
 
 part 'related_products_section_parts/related_products_section.dart';
 part 'related_products_section_parts/related_products_section_state.dart';

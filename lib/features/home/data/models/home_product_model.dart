@@ -1,3 +1,4 @@
+import '../../../../core/utils/discount_helper.dart';
 import '../../../../core/api/api_keys.dart';
 import '../../domain/entities/home_product_entity.dart';
 
@@ -19,7 +20,14 @@ class HomeProductModel extends HomeProductEntity {
       slug: (json['slug'] ?? '').toString(),
       name: (json['name'] ?? json['title'] ?? '').toString(),
       price: _numberFromJson(json['price']),
-      compareAtPrice: _numberFromJson(json['compareAtPrice'] ?? json['compare_at_price'] ?? json['oldPrice']),
+      compareAtPrice: activeCompareAtPrice(
+        _numberFromJson(
+          json['compareAtPrice'] ??
+              json['compare_at_price'] ??
+              json['oldPrice'],
+        ),
+        json['discountEndDate'] ?? json['discount_end_date'],
+      ),
       imageUrl: _imageUrlFromJson(json),
       storeName: _nullableText(json['storeName'] ?? json['store_name']),
       storeSlug: _nullableText(json['storeSlug'] ?? json['store_slug']),

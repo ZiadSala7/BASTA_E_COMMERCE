@@ -13,6 +13,7 @@ class FavoritesController extends ChangeNotifier {
   final Set<String> _updatingProductIds = <String>{};
   final List<HomeProductEntity> _favoriteProducts = <HomeProductEntity>[];
   bool _isRefreshing = false;
+  Object? _lastError;
 
   Set<String> get favoriteProductIds => Set.unmodifiable(_favoriteProductIds);
   Set<String> get updatingProductIds => Set.unmodifiable(_updatingProductIds);
@@ -20,9 +21,15 @@ class FavoritesController extends ChangeNotifier {
       List.unmodifiable(_favoriteProducts);
   bool get isRefreshing => _isRefreshing;
 
+  /// Why the last [refresh] failed, or null if it succeeded.
+  Object? get lastError => _lastError;
+
   bool isFavorite(String productId) => _favoriteProductIds.contains(productId);
   bool isUpdating(String productId) => _updatingProductIds.contains(productId);
 
+  /// Reloads favorites. Never throws: many screens call this without
+  /// awaiting it, so a failure is kept in [lastError] and the previous
+  /// favorites stay visible.
   Future<void> refresh() async {
     if (_isRefreshing) return;
 
@@ -40,7 +47,10 @@ class FavoritesController extends ChangeNotifier {
       _favoriteProducts
         ..clear()
         ..addAll(products);
+      _lastError = null;
       notifyListeners();
+    } catch (error) {
+      _lastError = error;
     } finally {
       _isRefreshing = false;
       notifyListeners();
@@ -86,6 +96,15 @@ class FavoritesController extends ChangeNotifier {
         await refresh();
       }
     }
+  }
+
+  /// Drops cached favorites so the next signed-in user never sees them.
+  void reset() {
+    _lastError = null;
+    _favoriteProductIds.clear();
+    _updatingProductIds.clear();
+    _favoriteProducts.clear();
+    notifyListeners();
   }
 
   Future<void> _waitForSafeNotify() {

@@ -124,33 +124,37 @@ class _CartItemDetails extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(
-              _money(item.unitPrice, context),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.cairo(
-                color: AppColors.primaryFor(context),
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                height: 1,
+            Flexible(
+              child: Text(
+                _money(item.unitPrice, context),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.cairo(
+                  color: AppColors.primaryFor(context),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  height: 1,
+                ),
               ),
             ),
             if (hasDiscount) ...[
               const SizedBox(width: 6),
-              Text(
-                _money(item.compareAtPrice!, context),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.75),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  decoration: TextDecoration.lineThrough,
-                  decorationColor: const Color(
-                    0xFFE53935,
-                  ).withValues(alpha: 0.75),
-                  decorationThickness: 1.5,
-                  height: 1,
+              Flexible(
+                child: Text(
+                  _money(item.compareAtPrice!, context),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.75),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: const Color(
+                      0xFFE53935,
+                    ).withValues(alpha: 0.75),
+                    decorationThickness: 1.5,
+                    height: 1,
+                  ),
                 ),
               ),
             ],

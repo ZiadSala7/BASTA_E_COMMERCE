@@ -146,7 +146,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.notificationDetails,
         builder: (context, state) {
-          final notification = state.extra as AppNotificationEntity;
+          final notification = state.extra;
+          if (notification is! AppNotificationEntity) {
+            return const NotificationsPage();
+          }
           return NotificationDetailsPage(notification: notification);
         },
       ),
@@ -182,7 +185,12 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.locationPicker,
         builder: (context, state) {
-          final args = state.extra as LocationPickerArgs;
+          final args = state.extra;
+          if (args is! LocationPickerArgs) {
+            return const LocationPickerPage(
+              initialCenter: LocationPickerPage.defaultCenter,
+            );
+          }
           return LocationPickerPage(
             initialCenter: args.initialCenter,
             selectedLocation: args.selectedLocation,

@@ -106,7 +106,7 @@ class _InvoicePreviewPageState extends State<InvoicePreviewPage> {
                   _infoRow(
                     context,
                     label: l10n.pick(ar: 'رقم الطلب', en: 'Order number'),
-                    value: order.id,
+                    value: order.displayNumber,
                   ),
                   const SizedBox(height: 8),
                   _infoRow(
@@ -301,7 +301,7 @@ class _InvoicePreviewPageState extends State<InvoicePreviewPage> {
       if (!mounted) return;
 
       final savedPath = await FileSaver.instance.saveAs(
-        name: 'invoice-${_safeFileName(order.id)}',
+        name: 'invoice-${_safeFileName(order.displayNumber)}',
         bytes: pdfBytes,
         fileExtension: 'pdf',
         mimeType: MimeType.pdf,
@@ -357,7 +357,10 @@ class _InvoicePreviewPageState extends State<InvoicePreviewPage> {
       ),
     );
     final rows = <pw.Widget>[
-      _pdfRow(l10n.pick(ar: 'رقم الطلب', en: 'Order number'), order.id),
+      _pdfRow(
+        l10n.pick(ar: 'رقم الطلب', en: 'Order number'),
+        order.displayNumber,
+      ),
       _pdfRow(
         l10n.pick(ar: 'تاريخ الطلب', en: 'Order date'),
         order.createdAt == null

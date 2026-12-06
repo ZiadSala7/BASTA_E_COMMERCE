@@ -4,7 +4,7 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
   final DioConsumer _dioConsumer;
 
   const HomeCatalogRemoteDataSourceImpl({required DioConsumer dioConsumer})
-      : _dioConsumer = dioConsumer;
+    : _dioConsumer = dioConsumer;
 
   @override
   Future<List<HomeBannerModel>> getBanners() async {
@@ -25,7 +25,7 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
 
   @override
   Future<List<HomeCategoryModel>> getCategories() async {
-    final response = await _dioConsumer.get(Endpoints.categories);
+    final response = await _guard(() => _dioConsumer.get(Endpoints.categories));
     final items = _dataList(response.data);
 
     return items
@@ -53,9 +53,11 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
       if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
     };
 
-    final response = await _dioConsumer.get(
-      Endpoints.products,
-      queryParameters: queryParameters,
+    final response = await _guard(
+      () => _dioConsumer.get(
+        Endpoints.products,
+        queryParameters: queryParameters,
+      ),
     );
     final items = _dataList(response.data);
 
@@ -72,9 +74,11 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
     int page = 1,
     int limit = 10,
   }) async {
-    final response = await _dioConsumer.get(
-      Endpoints.stores,
-      queryParameters: {'page': page, 'limit': limit},
+    final response = await _guard(
+      () => _dioConsumer.get(
+        Endpoints.stores,
+        queryParameters: {'page': page, 'limit': limit},
+      ),
     );
 
     if (response.data is Map<String, dynamic>) {
@@ -103,18 +107,26 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
       final Map<String, dynamic> body = response.data is Map<String, dynamic>
           ? response.data as Map<String, dynamic>
           : (response.data is Map
-              ? Map<String, dynamic>.from(response.data as Map)
-              : <String, dynamic>{});
+                ? Map<String, dynamic>.from(response.data as Map)
+                : <String, dynamic>{});
 
       final storePayload = body['data'] is Map<String, dynamic>
           ? body['data'] as Map<String, dynamic>
           : (body['store'] is Map<String, dynamic>
-              ? body['store'] as Map<String, dynamic>
-              : body);
+                ? body['store'] as Map<String, dynamic>
+                : body);
 
       return HomeStoreModel.fromJson(storePayload);
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<Response> _guard(Future<Response> Function() request) async {
+    try {
+      return await request();
+    } on DioException catch (error) {
+      throw Exception(apiErrorMessage(error));
     }
   }
 
@@ -124,7 +136,10 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
       if (items is List) return items;
       if (items is Map<String, dynamic>) {
         final nestedItems =
-            items['products'] ?? items['items'] ?? items['results'] ?? items['banners'];
+            items['products'] ??
+            items['items'] ??
+            items['results'] ??
+            items['banners'];
         if (nestedItems is List) return nestedItems;
       }
 
@@ -137,7 +152,10 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
       if (items is List) return items;
       if (items is Map) {
         final nestedItems =
-            items['products'] ?? items['items'] ?? items['results'] ?? items['banners'];
+            items['products'] ??
+            items['items'] ??
+            items['results'] ??
+            items['banners'];
         if (nestedItems is List) return nestedItems;
       }
 

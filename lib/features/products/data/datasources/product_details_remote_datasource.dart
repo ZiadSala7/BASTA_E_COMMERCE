@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/api/api_error.dart';
 import '../../../../core/api/dio_consumer.dart';
 import '../../../../core/api/endpoints.dart';
 import '../models/product_model.dart';
@@ -14,9 +15,8 @@ class ProductDetailsRemoteDataSourceImpl
     implements ProductDetailsRemoteDataSource {
   final DioConsumer _dioConsumer;
 
-  const ProductDetailsRemoteDataSourceImpl({
-    required DioConsumer dioConsumer,
-  }) : _dioConsumer = dioConsumer;
+  const ProductDetailsRemoteDataSourceImpl({required DioConsumer dioConsumer})
+    : _dioConsumer = dioConsumer;
 
   @override
   Future<ProductModel> getProductDetails(String slugOrId) async {
@@ -58,32 +58,6 @@ class ProductDetailsRemoteDataSourceImpl
     }
   }
 
-  String _messageFromDio(DioException error, {required String fallback}) {
-    final data = error.response?.data;
-    if (data is Map) {
-      final message = data['message']?.toString();
-      if (message != null && message.trim().isNotEmpty) return message.trim();
-
-      final errorValue = data['error']?.toString();
-      if (errorValue != null && errorValue.trim().isNotEmpty) {
-        return errorValue.trim();
-      }
-    }
-
-    if (error.response?.statusCode == 404) {
-      return 'Product not found.';
-    }
-
-    if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return 'The server took too long to respond. Please try again.';
-    }
-
-    if (error.type == DioExceptionType.connectionError) {
-      return 'Unable to reach the server. Check your internet connection.';
-    }
-
-    return error.message ?? fallback;
-  }
+  String _messageFromDio(DioException error, {required String fallback}) =>
+      apiErrorMessage(error, fallback: fallback);
 }

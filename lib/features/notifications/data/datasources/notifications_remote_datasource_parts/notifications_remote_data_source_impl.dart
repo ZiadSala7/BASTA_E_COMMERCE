@@ -114,26 +114,6 @@ class NotificationsRemoteDataSourceImpl
     return <String, dynamic>{};
   }
 
-  String _messageFromDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    final map = _asMap(data);
-    final message = map['message']?.toString();
-    if (message != null && message.isNotEmpty) return message;
-
-    if (error.response?.statusCode == 401) {
-      return 'Please log in to view notifications.';
-    }
-
-    if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return 'The server took too long to respond. Please try again.';
-    }
-
-    if (error.type == DioExceptionType.connectionError) {
-      return 'Unable to reach the server. Check your internet connection.';
-    }
-
-    return error.message ?? fallback;
-  }
+  String _messageFromDio(DioException error, String fallback) =>
+      apiErrorMessage(error, fallback: fallback);
 }

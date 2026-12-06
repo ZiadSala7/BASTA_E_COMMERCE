@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/api/api_keys.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/extensions/app_localizations_x.dart';
 import '../../../../core/utils/app_colors.dart';
@@ -195,7 +196,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
                       children: [
                         Flexible(
                           child: Text(
-                            '#${order.id}',
+                            '#${order.displayNumber}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(
@@ -208,7 +209,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
                         const SizedBox(width: 6),
                         InkWell(
                           onTap: () {
-                            Clipboard.setData(ClipboardData(text: order.id));
+                            Clipboard.setData(
+                              ClipboardData(text: order.displayNumber),
+                            );
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -532,19 +535,33 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
+              // A spinner only while the request is in flight; an order that
+              // came back without items must not look like it is loading.
               child: Row(
                 children: [
-                  const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+                  if (_isLoading)
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  else
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   const SizedBox(width: 8),
                   Text(
-                    l10n.pick(
-                      ar: 'جاري تحميل تفاصيل المنتجات...',
-                      en: 'Loading product details...',
-                    ),
+                    _isLoading
+                        ? l10n.pick(
+                            ar: 'جاري تحميل تفاصيل المنتجات...',
+                            en: 'Loading product details...',
+                          )
+                        : l10n.pick(
+                            ar: 'تفاصيل المنتجات غير متاحة لهذا الطلب.',
+                            en: 'Product details are not available for this order.',
+                          ),
                     style: GoogleFonts.cairo(
                       color: colorScheme.onSurfaceVariant,
                       fontSize: 12.5,
@@ -589,7 +606,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
                             ? Image.network(
                                 item.imageUrl!.startsWith('http')
                                     ? item.imageUrl!
-                                    : 'https://api.bs6a.com${item.imageUrl}',
+                                    : Uri.parse(
+                                        ApiKeys.baseUrl,
+                                      ).resolve(item.imageUrl!).toString(),
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, _, _) => Icon(
                                   Icons.inventory_2_outlined,
@@ -952,12 +971,18 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
             color: colorScheme.onSurfaceVariant,
           ),
         ),
-        Text(
-          value,
-          style: GoogleFonts.cairo(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: valueColor ?? colorScheme.onSurface,
+        const SizedBox(width: 12),
+        // Long values (payment method names, amounts in large text sizes)
+        // wrap instead of pushing past the screen edge.
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: GoogleFonts.cairo(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: valueColor ?? colorScheme.onSurface,
+            ),
           ),
         ),
       ],

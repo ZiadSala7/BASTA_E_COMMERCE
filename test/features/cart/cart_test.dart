@@ -21,10 +21,7 @@ void main() {
               "slug": "handmade-artisan-fettuccine",
               "storeId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
               "weightInKg": "0.500",
-              "attributes": {
-                "weight": "500g",
-                "type": "Fresh"
-              },
+              "attributes": {"weight": "500g", "type": "Fresh"},
               "price": "24.99",
               "compareAtPrice": "29.99",
               "discountEndDate": "2026-12-31T23:59:59.000Z",
@@ -37,13 +34,14 @@ void main() {
                 {
                   "id": "img-111",
                   "productId": "e2298c40-3b91-49b9-8765-987654321fed",
-                  "imageUrl": "https://res.cloudinary.com/pasta/image/upload/v1/fettuccine.jpg",
-                  "orderIndex": 0
-                }
-              ]
-            }
-          ]
-        }
+                  "imageUrl":
+                      "https://res.cloudinary.com/pasta/image/upload/v1/fettuccine.jpg",
+                  "orderIndex": 0,
+                },
+              ],
+            },
+          ],
+        },
       };
 
       final cartData = CartDataModel.fromJson(json);
@@ -71,7 +69,10 @@ void main() {
       expect(item.variantImageId, 'img-111');
       expect(item.activePrice, 24.99);
       expect(item.isSaleActive, isTrue);
-      expect(item.imageUrl, 'https://res.cloudinary.com/pasta/image/upload/v1/fettuccine.jpg');
+      expect(
+        item.imageUrl,
+        'https://res.cloudinary.com/pasta/image/upload/v1/fettuccine.jpg',
+      );
       expect(item.totalPrice, 49.98);
     });
 
@@ -83,8 +84,8 @@ void main() {
           "discountAmount": 10.00,
           "finalTotal": 40.00,
           "appliedCoupon": "PASTA20",
-          "message": "Coupon applied successfully!"
-        }
+          "message": "Coupon applied successfully!",
+        },
       };
 
       final coupon = CartCouponModel.fromJson(json);
@@ -99,10 +100,7 @@ void main() {
     test('Empty cart response parses without error', () {
       final json = {
         "status": "success",
-        "data": {
-          "items": [],
-          "cartTotal": 0
-        }
+        "data": {"items": [], "cartTotal": 0},
       };
 
       final cartData = CartDataModel.fromJson(json);
@@ -111,21 +109,24 @@ void main() {
       expect(cartData.totalItemCount, 0);
     });
 
-    test('ShippingRateModel parses /api/shipping/calculate response correctly', () {
-      final json = {
-        "status": "success",
-        "data": {
-          "city": "Amman",
-          "shippingFee": 3.50,
-          "estimatedDeliveryDays": "1-2 days"
-        }
-      };
+    test(
+      'ShippingRateModel parses /api/shipping/calculate response correctly',
+      () {
+        final json = {
+          "status": "success",
+          "data": {
+            "city": "Amman",
+            "shippingFee": 3.50,
+            "estimatedDeliveryDays": "1-2 days",
+          },
+        };
 
-      final rate = ShippingRateModel.fromJson(json);
-      expect(rate.city, 'Amman');
-      expect(rate.shippingFee, 3.50);
-      expect(rate.estimatedDeliveryDays, '1-2 days');
-    });
+        final rate = ShippingRateModel.fromJson(json);
+        expect(rate.city, 'Amman');
+        expect(rate.shippingFee, 3.50);
+        expect(rate.estimatedDeliveryDays, '1-2 days');
+      },
+    );
 
     test('ShippingRateModel parses shipping options response', () {
       final json = {
@@ -137,10 +138,10 @@ void main() {
               "companyId": "spex",
               "companyName": "Spex Delivery",
               "totalCost": 6,
-              "estimatedDays": "1-2 Days"
-            }
-          ]
-        }
+              "estimatedDays": "1-2 Days",
+            },
+          ],
+        },
       };
 
       final rate = ShippingRateModel.fromJson(json);
@@ -157,9 +158,9 @@ void main() {
           "options": [
             {"totalCost": 9, "estimatedDays": "1 day"},
             {"totalCost": "6.5", "estimatedDays": "2 days"},
-            {"totalCost": "invalid"}
-          ]
-        }
+            {"totalCost": "invalid"},
+          ],
+        },
       };
 
       final rate = ShippingRateModel.fromJson(json);
@@ -172,7 +173,7 @@ void main() {
       expect(
         () => ShippingRateModel.fromJson({
           "status": "success",
-          "data": {"city": "Amman"}
+          "data": {"city": "Amman"},
         }),
         throwsFormatException,
       );
@@ -182,7 +183,7 @@ void main() {
       expect(
         () => ShippingRateModel.fromJson({
           "status": "success",
-          "data": {"city": "Amman", "shippingFee": "invalid"}
+          "data": {"city": "Amman", "shippingFee": "invalid"},
         }),
         throwsFormatException,
       );

@@ -16,6 +16,9 @@ import '../../l10n/app_localizations.dart';
 class LocationPickerPage extends StatefulWidget {
   static const String routePath = '/checkout/location-picker';
 
+  /// Amman, used when the page is opened without explicit arguments.
+  static const LatLng defaultCenter = LatLng(31.9539, 35.9106);
+
   const LocationPickerPage({
     super.key,
     required this.initialCenter,

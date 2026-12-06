@@ -133,29 +133,48 @@ class _HomePageState extends State<HomePage> {
     ]);
   }
 
-  List<HomeAdBanner> _demoAds(AppLocalizations l10n) => [
-    HomeAdBanner(
-      id: '1',
-      title: l10n.adTitle1,
-      buttonText: l10n.shopNow,
-      imageUrl:
-          'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1100&q=85',
-    ),
-    HomeAdBanner(
-      id: '2',
-      title: l10n.adTitle2,
-      buttonText: l10n.shopNow,
-      imageUrl:
-          'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=1100&q=85',
-    ),
-    HomeAdBanner(
-      id: '3',
-      title: l10n.adTitle3,
-      buttonText: l10n.shopNow,
-      imageUrl:
-          'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1100&q=85',
-    ),
-  ];
+  /// Banner links are either full web URLs or app paths such as
+  /// `/products/<slug>`, `/stores/<slug>` or `/categories/<slug>`.
+  Future<void> _openBanner(HomeAdBanner banner) async {
+    final link = banner.targetUrl?.trim() ?? '';
+    if (link.isEmpty) return;
+
+    final uri = Uri.tryParse(link);
+    if (uri == null) return;
+
+    if (uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https')) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      return;
+    }
+
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (segments.length >= 2) {
+      final slug = segments[1];
+      switch (segments.first) {
+        case 'products':
+        case 'product':
+          if (!mounted) return;
+          context.push(AppRoutes.productDetail, extra: slug);
+          return;
+        case 'stores':
+        case 'store':
+          if (!mounted) return;
+          context.push(
+            AppRoutes.products,
+            extra: ProductsListingArgs(storeSlug: slug),
+          );
+          return;
+        case 'categories':
+        case 'category':
+          if (!mounted) return;
+          context.push(
+            AppRoutes.products,
+            extra: ProductsListingArgs(categorySlug: slug),
+          );
+          return;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -180,132 +199,93 @@ class _HomePageState extends State<HomePage> {
             FutureBuilder<List<HomeAdBanner>>(
               future: _bannersFuture,
               builder: (context, snapshot) {
-                final banners = (snapshot.hasData && snapshot.data!.isNotEmpty)
-                    ? snapshot.data!
-                    : _demoAds(l10n);
-                return HomeAdCarousel(items: banners);
+                // No placeholder ads: showing made-up promotions in the
+                // live app is worse than showing none.
+                final banners = snapshot.data ?? const <HomeAdBanner>[];
+                if (banners.isEmpty) return const SizedBox.shrink();
+                return HomeAdCarousel(items: banners, onBannerTap: _openBanner);
               },
             ),
-          const SizedBox(height: 20),
-          FutureBuilder<List<HomeCategoryEntity>>(
-            future: _categoriesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const _CategoriesLoadingSection();
-              }
+            const SizedBox(height: 20),
+            FutureBuilder<List<HomeCategoryEntity>>(
+              future: _categoriesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const _CategoriesLoadingSection();
+                }
 
-              if (snapshot.hasError) {
-                return _ProductsErrorSection(
-                  message: l10n.pick(
-                    ar: 'تعذر تحميل الفئات الآن.',
-                    en: 'Unable to load categories right now.',
-                  ),
-                  onRetry: () {
-                    setState(() {
-                      _categoriesFuture = _getCategories();
-                    });
-                  },
+                if (snapshot.hasError) {
+                  return _ProductsErrorSection(
+                    message: l10n.pick(
+                      ar: 'تعذر تحميل الفئات الآن.',
+                      en: 'Unable to load categories right now.',
+                    ),
+                    onRetry: () {
+                      setState(() {
+                        _categoriesFuture = _getCategories();
+                      });
+                    },
+                  );
+                }
+
+                final categories =
+                    snapshot.data ?? const <HomeCategoryEntity>[];
+                if (categories.isEmpty) return const SizedBox.shrink();
+
+                return HomePageCategoriesStrip(
+                  categories: categories,
+                  selectedCategorySlug: _selectedCategorySlug,
+                  onCategorySelected: _selectCategory,
                 );
-              }
+              },
+            ),
+            const SizedBox(height: 18),
+            FutureBuilder<List<HomeFeaturedProduct>>(
+              future: _productsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const _ProductsLoadingSection();
+                }
 
-              final categories = snapshot.data ?? const <HomeCategoryEntity>[];
-              if (categories.isEmpty) return const SizedBox.shrink();
+                if (snapshot.hasError) {
+                  return _ProductsErrorSection(
+                    message: l10n.pick(
+                      ar: 'تعذر تحميل المنتجات الآن.',
+                      en: 'Unable to load products right now.',
+                    ),
+                    onRetry: () {
+                      setState(() {
+                        _productsFuture = _fetchProducts();
+                      });
+                    },
+                  );
+                }
 
-              return HomePageCategoriesStrip(
-                categories: categories,
-                selectedCategorySlug: _selectedCategorySlug,
-                onCategorySelected: _selectCategory,
-              );
-            },
-          ),
-          const SizedBox(height: 18),
-          FutureBuilder<List<HomeFeaturedProduct>>(
-            future: _productsFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const _ProductsLoadingSection();
-              }
+                final products = snapshot.data ?? const <HomeFeaturedProduct>[];
+                if (products.isEmpty) {
+                  return _HomeProductsEmptySection(
+                    categoryName: _selectedCategoryName,
+                    onBrowseAllTap: () => context.push(AppRoutes.products),
+                  );
+                }
 
-              if (snapshot.hasError) {
-                return _ProductsErrorSection(
-                  message: l10n.pick(
-                    ar: 'تعذر تحميل المنتجات الآن.',
-                    en: 'Unable to load products right now.',
-                  ),
-                  onRetry: () {
-                    setState(() {
-                      _productsFuture = _fetchProducts();
-                    });
-                  },
-                );
-              }
+                final saleProducts = products
+                    .where((product) => product.oldPrice != null)
+                    .toList();
 
-              final products = snapshot.data ?? const <HomeFeaturedProduct>[];
-              if (products.isEmpty) {
-                return _HomeProductsEmptySection(
-                  categoryName: _selectedCategoryName,
-                  onBrowseAllTap: () => context.push(AppRoutes.products),
-                );
-              }
-
-              final saleProducts = products
-                  .where((product) => product.oldPrice != null)
-                  .toList();
-
-              return AnimatedBuilder(
-                animation: _favoritesController,
-                builder: (context, child) {
-                  return Column(
-                    children: [
-                      HomeFeaturedProductsSection(
-                        items: products,
-                        addingProductIds: _addingProductIds,
-                        favoriteProductIds:
-                            _favoritesController.favoriteProductIds,
-                        updatingFavoriteProductIds:
-                            _favoritesController.updatingProductIds,
-                        onFavoriteTap: _toggleFavorite,
-                        onShowAllTap: () => context.push(
-                          AppRoutes.products,
-                          extra: ProductsListingArgs(
-                            categorySlug: _selectedCategorySlug,
-                            title: _selectedCategoryName,
-                          ),
-                        ),
-                        onProductTap: (product) => context.push(
-                          AppRoutes.productDetail,
-                          extra: ProductDetailArgs(
-                            id: product.id,
-                            slug: product.slug,
-                            title: product.title,
-                            price: product.price,
-                            unitPrice: product.unitPrice ??
-                                CurrencyHelper.parse(product.price),
-                            oldPrice: product.oldPrice,
-                            compareAtPrice: product.compareAtPriceNum ??
-                                (product.oldPrice != null
-                                    ? CurrencyHelper.parse(product.oldPrice)
-                                    : null),
-                            imageUrl: product.imageUrl,
-                            discountBadge: product.discountLabel,
-                            reviewCount: product.reviewCount,
-                          ),
-                        ),
-                        onAddToCart: _addProductToCart,
-                      ),
-                      if (saleProducts.isNotEmpty) ...[
-                        const SizedBox(height: 22),
+                return AnimatedBuilder(
+                  animation: _favoritesController,
+                  builder: (context, child) {
+                    return Column(
+                      children: [
                         HomeFeaturedProductsSection(
-                          title: l10n.specialOfferTitle,
-                          items: saleProducts,
-                          variant: HomeProductsSectionVariant.specialOffer,
+                          items: products,
                           addingProductIds: _addingProductIds,
                           favoriteProductIds:
                               _favoritesController.favoriteProductIds,
                           updatingFavoriteProductIds:
                               _favoritesController.updatingProductIds,
                           onFavoriteTap: _toggleFavorite,
-                          showRisingBadge: false,
                           onShowAllTap: () => context.push(
                             AppRoutes.products,
                             extra: ProductsListingArgs(
@@ -320,10 +300,12 @@ class _HomePageState extends State<HomePage> {
                               slug: product.slug,
                               title: product.title,
                               price: product.price,
-                              unitPrice: product.unitPrice ??
+                              unitPrice:
+                                  product.unitPrice ??
                                   CurrencyHelper.parse(product.price),
                               oldPrice: product.oldPrice,
-                              compareAtPrice: product.compareAtPriceNum ??
+                              compareAtPrice:
+                                  product.compareAtPriceNum ??
                                   (product.oldPrice != null
                                       ? CurrencyHelper.parse(product.oldPrice)
                                       : null),
@@ -334,54 +316,97 @@ class _HomePageState extends State<HomePage> {
                           ),
                           onAddToCart: _addProductToCart,
                         ),
+                        if (saleProducts.isNotEmpty) ...[
+                          const SizedBox(height: 22),
+                          HomeFeaturedProductsSection(
+                            title: l10n.specialOfferTitle,
+                            items: saleProducts,
+                            variant: HomeProductsSectionVariant.specialOffer,
+                            addingProductIds: _addingProductIds,
+                            favoriteProductIds:
+                                _favoritesController.favoriteProductIds,
+                            updatingFavoriteProductIds:
+                                _favoritesController.updatingProductIds,
+                            onFavoriteTap: _toggleFavorite,
+                            showRisingBadge: false,
+                            onShowAllTap: () => context.push(
+                              AppRoutes.products,
+                              extra: ProductsListingArgs(
+                                categorySlug: _selectedCategorySlug,
+                                title: _selectedCategoryName,
+                              ),
+                            ),
+                            onProductTap: (product) => context.push(
+                              AppRoutes.productDetail,
+                              extra: ProductDetailArgs(
+                                id: product.id,
+                                slug: product.slug,
+                                title: product.title,
+                                price: product.price,
+                                unitPrice:
+                                    product.unitPrice ??
+                                    CurrencyHelper.parse(product.price),
+                                oldPrice: product.oldPrice,
+                                compareAtPrice:
+                                    product.compareAtPriceNum ??
+                                    (product.oldPrice != null
+                                        ? CurrencyHelper.parse(product.oldPrice)
+                                        : null),
+                                imageUrl: product.imageUrl,
+                                discountBadge: product.discountLabel,
+                                reviewCount: product.reviewCount,
+                              ),
+                            ),
+                            onAddToCart: _addProductToCart,
+                          ),
+                        ],
                       ],
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-          const SizedBox(height: 22),
-          FutureBuilder<List<HomeFeaturedStore>>(
-            future: _storesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const _StoresLoadingSection();
-              }
-
-              if (snapshot.hasError) {
-                return _ProductsErrorSection(
-                  message: l10n.pick(
-                    ar: 'تعذر تحميل المتاجر الآن.',
-                    en: 'Unable to load stores right now.',
-                  ),
-                  onRetry: () {
-                    setState(() {
-                      _storesFuture = _fetchStores();
-                    });
+                    );
                   },
                 );
-              }
+              },
+            ),
+            const SizedBox(height: 22),
+            FutureBuilder<List<HomeFeaturedStore>>(
+              future: _storesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const _StoresLoadingSection();
+                }
 
-              final stores = snapshot.data ?? const <HomeFeaturedStore>[];
-              if (stores.isEmpty) return const SizedBox.shrink();
+                if (snapshot.hasError) {
+                  return _ProductsErrorSection(
+                    message: l10n.pick(
+                      ar: 'تعذر تحميل المتاجر الآن.',
+                      en: 'Unable to load stores right now.',
+                    ),
+                    onRetry: () {
+                      setState(() {
+                        _storesFuture = _fetchStores();
+                      });
+                    },
+                  );
+                }
 
-              return HomeFeaturedStoresSection(
-                stores: stores,
-                onShowAllTap: () => context.push(AppRoutes.stores),
-                onStoreTap: (store) => context.push(
-                  AppRoutes.products,
-                  extra: ProductsListingArgs(
-                    storeSlug: store.slug,
-                    title: store.name,
+                final stores = snapshot.data ?? const <HomeFeaturedStore>[];
+                if (stores.isEmpty) return const SizedBox.shrink();
+
+                return HomeFeaturedStoresSection(
+                  stores: stores,
+                  onShowAllTap: () => context.push(AppRoutes.stores),
+                  onStoreTap: (store) => context.push(
+                    AppRoutes.products,
+                    extra: ProductsListingArgs(
+                      storeSlug: store.slug,
+                      title: store.name,
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 

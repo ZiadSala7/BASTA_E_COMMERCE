@@ -49,6 +49,19 @@ class NotificationsController extends ChangeNotifier {
     setUnreadCount(_unreadCount - 1);
   }
 
+  /// Unbinds this device from the signed-out user: stops re-registering the
+  /// push token and deletes it, so their notifications stop arriving here.
+  Future<void> resetForLogout() async {
+    await _tokenRefreshSubscription?.cancel();
+    _tokenRefreshSubscription = null;
+    setUnreadCount(0);
+    try {
+      await _messaging.deleteToken();
+    } catch (_) {
+      // Logout must complete even when Firebase is unreachable.
+    }
+  }
+
   Future<void> setupAfterLogin({String? role}) async {
     if (role != null && role.toUpperCase() != 'CUSTOMER') return;
 
@@ -92,12 +105,12 @@ class NotificationsController extends ChangeNotifier {
       refreshUnreadCount();
     });
 
-    _openedAppSubscription ??= FirebaseMessaging.onMessageOpenedApp.listen(
-      (message) {
-        refreshUnreadCount();
-        _navigateFromMessage(message);
-      },
-    );
+    _openedAppSubscription ??= FirebaseMessaging.onMessageOpenedApp.listen((
+      message,
+    ) {
+      refreshUnreadCount();
+      _navigateFromMessage(message);
+    });
   }
 
   /// Handles a notification that launched the app from a terminated state.

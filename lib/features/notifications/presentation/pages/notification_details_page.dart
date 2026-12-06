@@ -17,13 +17,11 @@ import '../../domain/services/notifications_controller.dart';
 class NotificationDetailsPage extends StatefulWidget {
   final AppNotificationEntity notification;
 
-  const NotificationDetailsPage({
-    super.key,
-    required this.notification,
-  });
+  const NotificationDetailsPage({super.key, required this.notification});
 
   @override
-  State<NotificationDetailsPage> createState() => _NotificationDetailsPageState();
+  State<NotificationDetailsPage> createState() =>
+      _NotificationDetailsPageState();
 }
 
 class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
@@ -78,7 +76,10 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
             children: [
               // ── Hero Category & Icon Card ──────────────────────────────
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -89,9 +90,7 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                     end: Alignment.bottomCenter,
                   ),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: accent.withValues(alpha: 0.28),
-                  ),
+                  border: Border.all(color: accent.withValues(alpha: 0.28)),
                   boxShadow: [
                     BoxShadow(
                       color: accent.withValues(alpha: 0.08),
@@ -108,10 +107,7 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                       height: 76,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [
-                            accent,
-                            accent.withValues(alpha: 0.78),
-                          ],
+                          colors: [accent, accent.withValues(alpha: 0.78)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -132,7 +128,10 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: accent.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(999),
@@ -151,9 +150,13 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                            color: colorScheme.surfaceContainerHighest
+                                .withValues(alpha: 0.55),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
@@ -215,7 +218,9 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Divider(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                    Divider(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
                     const SizedBox(height: 14),
                     // Body text
                     SelectableText(
@@ -243,8 +248,13 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                         ),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.primary,
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.08),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          backgroundColor: AppColors.primary.withValues(
+                            alpha: 0.08,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -259,7 +269,10 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
 
               // ── Metadata Section ───────────────────────────────────────
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(18),
@@ -285,7 +298,10 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                       _buildMetaRow(
                         context,
                         icon: Icons.calendar_today_outlined,
-                        label: l10n.pick(ar: 'تاريخ الإشعار', en: 'Date & Time'),
+                        label: l10n.pick(
+                          ar: 'تاريخ الإشعار',
+                          en: 'Date & Time',
+                        ),
                         value: _formatFullDate(_notification.createdAt!),
                       ),
                     ],
@@ -347,7 +363,10 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
     VoidCallback onAction;
 
     if (type == 'ORDER' || link.contains('/orders')) {
-      buttonText = l10n.pick(ar: 'الانتقال إلى طلباتي 📦', en: 'View My Orders 📦');
+      buttonText = l10n.pick(
+        ar: 'الانتقال إلى طلباتي 📦',
+        en: 'View My Orders 📦',
+      );
       buttonIcon = Icons.inventory_2_outlined;
       onAction = () => context.push(AppRoutes.orders);
     } else if (type == 'COUPON' ||
@@ -356,7 +375,10 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
         type == 'REWARDS' ||
         type == 'REFERRAL' ||
         link.contains('coupon')) {
-      buttonText = l10n.pick(ar: 'عرض قسائمي ومكافآتي 🎁', en: 'View My Coupons 🎁');
+      buttonText = l10n.pick(
+        ar: 'عرض قسائمي ومكافآتي 🎁',
+        en: 'View My Coupons 🎁',
+      );
       buttonIcon = Icons.card_giftcard_rounded;
       onAction = () => context.push(AppRoutes.coupons);
     } else if (type == 'STORE' || link.contains('/store')) {
@@ -364,11 +386,17 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
       buttonIcon = Icons.storefront_rounded;
       onAction = () => context.push(AppRoutes.stores);
     } else if (type == 'PROMOTION' || link.contains('/product')) {
-      buttonText = l10n.pick(ar: 'تصفح المنتجات والعروض 🛍️', en: 'Shop Offers & Products 🛍️');
+      buttonText = l10n.pick(
+        ar: 'تصفح المنتجات والعروض 🛍️',
+        en: 'Shop Offers & Products 🛍️',
+      );
       buttonIcon = Icons.shopping_bag_outlined;
       onAction = () => context.push(AppRoutes.products);
     } else {
-      buttonText = l10n.pick(ar: 'العودة للإشعارات', en: 'Back to Notifications');
+      buttonText = l10n.pick(
+        ar: 'العودة للإشعارات',
+        en: 'Back to Notifications',
+      );
       buttonIcon = Icons.arrow_back_rounded;
       onAction = () => AppNavigation.popOrGo(
         context,
@@ -385,13 +413,8 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
         foregroundColor: Colors.white,
         elevation: 0,
         minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        textStyle: GoogleFonts.cairo(
-          fontSize: 15,
-          fontWeight: FontWeight.w900,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w900),
       ),
     );
   }
@@ -399,7 +422,7 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
   Future<void> _copyMessage(BuildContext context) async {
     final fullText = '${_notification.title}\n\n${_notification.message}';
     await Clipboard.setData(ClipboardData(text: fullText));
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context)
@@ -407,7 +430,10 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            l10n.pick(ar: 'تم نسخ نص الإشعار بنجاح ✓', en: 'Notification text copied ✓'),
+            l10n.pick(
+              ar: 'تم نسخ نص الإشعار بنجاح ✓',
+              en: 'Notification text copied ✓',
+            ),
             style: GoogleFonts.cairo(),
           ),
           behavior: SnackBarBehavior.floating,

@@ -17,10 +17,21 @@ class HomeBannerModel extends HomeBannerEntity {
       imageUrl: _absoluteUrl(
         (json['imageUrl'] ?? json['image_url'] ?? '').toString(),
       ),
-      targetUrl: (json['targetUrl'] ?? json['target_url'])?.toString(),
+      // The API sends `linkUrl`; the other keys are kept for older payloads.
+      targetUrl: _nonEmpty(
+        json['linkUrl'] ??
+            json['link_url'] ??
+            json['targetUrl'] ??
+            json['target_url'],
+      ),
       buttonText: (json['buttonText'] ?? json['button_text'] ?? 'تسوق الآن')
           .toString(),
     );
+  }
+
+  static String? _nonEmpty(Object? value) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? null : text;
   }
 
   static String _absoluteUrl(String url) {

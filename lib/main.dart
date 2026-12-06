@@ -62,7 +62,7 @@ Future<void> main() async {
       'error': error.toString(),
       'stackTrace': stackTrace.toString(),
     });
-    rethrow;
+    // Do not block app start: email login still works without Google.
   }
 
   /// Initialize shared preferences cache

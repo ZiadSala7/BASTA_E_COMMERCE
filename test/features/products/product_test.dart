@@ -10,7 +10,8 @@ void main() {
         "data": {
           "id": "e2298c40-3b91-49b9-8765-987654321fed",
           "name": "Handmade Artisan Fettuccine",
-          "description": "Authentic Italian egg fettuccine made daily with durum semolina flour.",
+          "description":
+              "Authentic Italian egg fettuccine made daily with durum semolina flour.",
           "basePrice": "24.99",
           "weightInKg": "0.500",
           "storeName": "La Pasta Bella",
@@ -27,38 +28,40 @@ void main() {
             {
               "id": "8f39b1a0-9c22-421d-b873-123456789abc",
               "productId": "e2298c40-3b91-49b9-8765-987654321fed",
-              "attributes": { "size": "500g", "color": "#E53935" },
+              "attributes": {"size": "500g", "color": "#E53935"},
               "price": "24.99",
               "compareAtPrice": "29.99",
               "discountEndDate": "2026-12-31T23:59:59.000Z",
               "stockQuantity": 15,
               "sku": "FETT-500G",
-              "imageId": "img-001"
+              "imageId": "img-001",
             },
             {
               "id": "9a40c2b1-0d33-532e-c984-234567890def",
               "productId": "e2298c40-3b91-49b9-8765-987654321fed",
-              "attributes": { "size": "1kg", "color": "#10B981" },
+              "attributes": {"size": "1kg", "color": "#10B981"},
               "price": "44.99",
               "compareAtPrice": null,
               "discountEndDate": null,
               "stockQuantity": 10,
-              "sku": "FETT-1KG"
-            }
+              "sku": "FETT-1KG",
+            },
           ],
           "images": [
             {
               "id": "img-001",
-              "imageUrl": "https://res.cloudinary.com/pasta/image/upload/v1/fettuccine-1.jpg",
-              "orderIndex": 0
+              "imageUrl":
+                  "https://res.cloudinary.com/pasta/image/upload/v1/fettuccine-1.jpg",
+              "orderIndex": 0,
             },
             {
               "id": "img-002",
-              "imageUrl": "https://res.cloudinary.com/pasta/image/upload/v1/fettuccine-2.jpg",
-              "orderIndex": 1
-            }
-          ]
-        }
+              "imageUrl":
+                  "https://res.cloudinary.com/pasta/image/upload/v1/fettuccine-2.jpg",
+              "orderIndex": 1,
+            },
+          ],
+        },
       };
 
       final product = ProductModel.fromJson(json);
@@ -107,19 +110,27 @@ void main() {
             "id": "var-red-small",
             "attributes": {"size": "Small", "color": "#FF0000"},
             "price": "18.00",
-            "stockQuantity": 8
+            "stockQuantity": 8,
           },
           {
             "id": "var-blue-large",
             "attributes": {"size": "Large", "color": "#0000FF"},
             "price": "28.00",
-            "stockQuantity": 4
-          }
+            "stockQuantity": 4,
+          },
         ],
         "images": [
-          {"id": "img-1", "imageUrl": "https://example.com/img1.jpg", "orderIndex": 0},
-          {"id": "img-2", "imageUrl": "https://example.com/img2.jpg", "orderIndex": 1}
-        ]
+          {
+            "id": "img-1",
+            "imageUrl": "https://example.com/img1.jpg",
+            "orderIndex": 0,
+          },
+          {
+            "id": "img-2",
+            "imageUrl": "https://example.com/img2.jpg",
+            "orderIndex": 1,
+          },
+        ],
       };
 
       final args = ProductDetailArgs.fromMap(json);
@@ -133,18 +144,21 @@ void main() {
       expect(foundVariant?.price, 28.00);
     });
 
-    test('ProductDetailArgs resolves effectiveUnitPrice properly even without explicit unitPrice argument', () {
-      const argsFromHome = ProductDetailArgs(
-        id: 'prod-99',
-        title: 'Fresh Ravioli',
-        price: 'د.أ 15.50',
-        oldPrice: 'د.أ 20.00',
-      );
+    test(
+      'ProductDetailArgs resolves effectiveUnitPrice properly even without explicit unitPrice argument',
+      () {
+        const argsFromHome = ProductDetailArgs(
+          id: 'prod-99',
+          title: 'Fresh Ravioli',
+          price: 'د.أ 15.50',
+          oldPrice: 'د.أ 20.00',
+        );
 
-      expect(argsFromHome.effectiveUnitPrice, 15.50);
-      expect(argsFromHome.effectiveCompareAtPrice, 20.00);
-      expect(argsFromHome.hasDiscount, isTrue);
-    });
+        expect(argsFromHome.effectiveUnitPrice, 15.50);
+        expect(argsFromHome.effectiveCompareAtPrice, 20.00);
+        expect(argsFromHome.hasDiscount, isTrue);
+      },
+    );
 
     test('ProductModel fallback to variant price when root price is null', () {
       final json = {
@@ -155,9 +169,9 @@ void main() {
             "id": "v-1",
             "price": "32.50",
             "compareAtPrice": "38.00",
-            "stockQuantity": 5
-          }
-        ]
+            "stockQuantity": 5,
+          },
+        ],
       };
 
       final product = ProductModel.fromJson(json);

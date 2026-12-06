@@ -150,9 +150,7 @@ void main() {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            appBar: common.CustomAppBar(showSearch: true),
-          ),
+          home: const Scaffold(appBar: common.CustomAppBar(showSearch: true)),
         ),
       );
 
@@ -180,10 +178,7 @@ void main() {
         GoRoute(
           path: '/header',
           builder: (context, state) => const Scaffold(
-            appBar: CustomAppBar(
-              showSearch: false,
-              showLogo: false,
-            ),
+            appBar: CustomAppBar(showSearch: false, showLogo: false),
           ),
         ),
       ],
@@ -200,7 +195,9 @@ void main() {
       );
 
       final menuX = tester.getCenter(find.byIcon(Icons.menu_rounded)).dx;
-      final name = locale.languageCode == 'ar' ? 'بسطة الثقافي' : 'Basta Cultural';
+      final name = locale.languageCode == 'ar'
+          ? 'بسطة الثقافي'
+          : 'Basta Cultural';
       final nameX = tester.getCenter(find.text(name)).dx;
       expect(
         locale.languageCode == 'ar' ? menuX < nameX : menuX > nameX,

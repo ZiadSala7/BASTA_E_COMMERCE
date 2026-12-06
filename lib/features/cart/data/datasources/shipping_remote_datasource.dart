@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/api/api_error.dart';
 import '../../../../core/api/dio_consumer.dart';
 import '../../../../core/api/endpoints.dart';
 import '../models/shipping_rate_model.dart';
@@ -49,13 +50,7 @@ class ShippingRemoteDataSourceImpl implements ShippingRemoteDataSource {
     }
   }
 
-  String _messageFromDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map && data['message'] != null) {
-      return data['message'].toString();
-    }
-    return error.message ?? 'Failed to calculate shipping.';
-  }
+  String _messageFromDio(DioException error) => apiErrorMessage(error);
 
   String _normalizeShippingCity(String city) {
     final normalized = city.trim().toLowerCase().replaceAll('\u0640', '');

@@ -67,7 +67,9 @@ class ProductReviewsRemoteDataSourceImpl
       }
     }
 
-    if (data is Map) {
+    // Only convert maps that are not already Map<String, dynamic>; otherwise
+    // this call would recurse forever on `{}` or `{"data": {}}`.
+    if (data is Map && data is! Map<String, dynamic>) {
       return _dataList(Map<String, dynamic>.from(data));
     }
 
@@ -89,22 +91,5 @@ class ProductReviewsRemoteDataSourceImpl
     return <String, dynamic>{};
   }
 
-  String _messageFromDio(DioException error) {
-    final map = _asMap(error.response?.data);
-    final message = map['message']?.toString().trim();
-    if (message != null && message.isNotEmpty) return message;
-
-    final errorValue = map['error']?.toString().trim();
-    if (errorValue != null && errorValue.isNotEmpty) return errorValue;
-
-    return error.message ?? 'Review request failed.';
-  }
-
-  Map<String, dynamic> _asMap(dynamic value) {
-    if (value is Map<String, dynamic>) return value;
-    if (value is Map) {
-      return value.map((key, item) => MapEntry(key.toString(), item));
-    }
-    return <String, dynamic>{};
-  }
+  String _messageFromDio(DioException error) => apiErrorMessage(error);
 }

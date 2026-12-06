@@ -1,3 +1,4 @@
+import '../../../../core/utils/discount_helper.dart';
 import '../../../../core/api/api_keys.dart';
 import '../../domain/entities/product_entity.dart';
 
@@ -33,19 +34,31 @@ class ProductVariantModel extends ProductVariantEntity {
 
     return ProductVariantModel(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
-      productId: json['productId']?.toString() ?? json['product_id']?.toString(),
+      productId:
+          json['productId']?.toString() ?? json['product_id']?.toString(),
       attributes: attributes,
       price: price,
-      compareAtPrice: _numberFromJson(
-        json['compareAtPrice'] ?? json['compare_at_price'] ?? json['oldPrice'],
+      compareAtPrice: activeCompareAtPrice(
+        _numberFromJson(
+          json['compareAtPrice'] ??
+              json['compare_at_price'] ??
+              json['oldPrice'],
+        ),
+        json['discountEndDate'] ?? json['discount_end_date'],
       ),
-      discountEndDate: json['discountEndDate']?.toString() ??
+      discountEndDate:
+          json['discountEndDate']?.toString() ??
           json['discount_end_date']?.toString(),
-      stockQuantity: _numberFromJson(
-        json['stockQuantity'] ?? json['stock_quantity'],
-      )?.toInt() ?? 0,
+      stockQuantity:
+          _numberFromJson(
+            json['stockQuantity'] ?? json['stock_quantity'],
+          )?.toInt() ??
+          0,
       sku: json['sku']?.toString(),
-      imageId: json['imageId']?.toString() ?? json['image_id']?.toString() ?? json['variantImageId']?.toString(),
+      imageId:
+          json['imageId']?.toString() ??
+          json['image_id']?.toString() ??
+          json['variantImageId']?.toString(),
     );
   }
 
@@ -79,7 +92,8 @@ class ProductImageModel extends ProductImageItem {
   });
 
   factory ProductImageModel.fromJson(Map<String, dynamic> json) {
-    final rawUrl = json['imageUrl'] ??
+    final rawUrl =
+        json['imageUrl'] ??
         json['image_url'] ??
         json['url'] ??
         json['src'] ??
@@ -87,9 +101,11 @@ class ProductImageModel extends ProductImageItem {
 
     return ProductImageModel(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
-      productId: json['productId']?.toString() ?? json['product_id']?.toString(),
+      productId:
+          json['productId']?.toString() ?? json['product_id']?.toString(),
       imageUrl: _absoluteUrl((rawUrl ?? '').toString()),
-      orderIndex: (json['orderIndex'] ?? json['order_index'] as num?)?.toInt() ?? 0,
+      orderIndex:
+          (json['orderIndex'] ?? json['order_index'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -167,7 +183,9 @@ class ProductModel extends ProductEntity {
       for (var i = 0; i < rawImages.length; i++) {
         final img = rawImages[i];
         if (img is Map) {
-          final model = ProductImageModel.fromJson(Map<String, dynamic>.from(img));
+          final model = ProductImageModel.fromJson(
+            Map<String, dynamic>.from(img),
+          );
           if (model.imageUrl.isNotEmpty) {
             imagesModelList.add(model);
             stringImages.add(model.imageUrl);
@@ -198,11 +216,14 @@ class ProductModel extends ProductEntity {
     final basePrice = _numberFromJson(
       payload['basePrice'] ?? payload['base_price'] ?? payload['price'],
     );
-    var compareAtPrice = _numberFromJson(
-      payload['compareAtPrice'] ??
-          payload['compare_at_price'] ??
-          payload['oldPrice'] ??
-          payload['originalPrice'],
+    var compareAtPrice = activeCompareAtPrice(
+      _numberFromJson(
+        payload['compareAtPrice'] ??
+            payload['compare_at_price'] ??
+            payload['oldPrice'] ??
+            payload['originalPrice'],
+      ),
+      payload['discountEndDate'] ?? payload['discount_end_date'],
     );
 
     // Fallback: If price is null or <= 0, extract from variants
@@ -232,22 +253,42 @@ class ProductModel extends ProductEntity {
 
     return ProductModel(
       id: (payload['id'] ?? payload['_id'] ?? '').toString(),
-      name: (payload['name'] ?? payload['title'] ?? payload['productName'] ?? '').toString(),
+      name:
+          (payload['name'] ?? payload['title'] ?? payload['productName'] ?? '')
+              .toString(),
       slug: (payload['slug'] ?? '').toString(),
       basePrice: basePrice,
       price: price ?? basePrice ?? 0.0,
       compareAtPrice: compareAtPrice,
-      discountEndDate: payload['discountEndDate']?.toString() ?? payload['discount_end_date']?.toString(),
+      discountEndDate:
+          payload['discountEndDate']?.toString() ??
+          payload['discount_end_date']?.toString(),
       description: payload['description']?.toString(),
       imageUrl: directImageUrl,
       images: stringImages.isNotEmpty ? stringImages : null,
       imagesList: imagesModelList,
-      category: _nameFromJson(payload['category']) ?? payload['categoryName']?.toString(),
-      categorySlug: payload['categorySlug']?.toString() ?? (payload['category'] is Map ? payload['category']['slug']?.toString() : null),
+      category:
+          _nameFromJson(payload['category']) ??
+          payload['categoryName']?.toString(),
+      categorySlug:
+          payload['categorySlug']?.toString() ??
+          (payload['category'] is Map
+              ? payload['category']['slug']?.toString()
+              : null),
       brand: _nameFromJson(payload['brand']),
-      storeName: _nullableText(payload['storeName'] ?? payload['store_name'] ?? (payload['store'] is Map ? payload['store']['name'] : null)),
-      storeSlug: _nullableText(payload['storeSlug'] ?? payload['store_slug'] ?? (payload['store'] is Map ? payload['store']['slug'] : null)),
-      weightInKg: payload['weightInKg']?.toString() ?? payload['weight_in_kg']?.toString(),
+      storeName: _nullableText(
+        payload['storeName'] ??
+            payload['store_name'] ??
+            (payload['store'] is Map ? payload['store']['name'] : null),
+      ),
+      storeSlug: _nullableText(
+        payload['storeSlug'] ??
+            payload['store_slug'] ??
+            (payload['store'] is Map ? payload['store']['slug'] : null),
+      ),
+      weightInKg:
+          payload['weightInKg']?.toString() ??
+          payload['weight_in_kg']?.toString(),
       stockQuantity: _numberFromJson(
         payload['stockQuantity'] ?? payload['stock_quantity'],
       )?.toInt(),
@@ -260,7 +301,9 @@ class ProductModel extends ProductEntity {
       discountPercentage: _numberFromJson(
         payload['discountPercentage'] ?? payload['discount_percentage'],
       ),
-      defaultVariantId: payload['defaultVariantId']?.toString() ?? payload['default_variant_id']?.toString(),
+      defaultVariantId:
+          payload['defaultVariantId']?.toString() ??
+          payload['default_variant_id']?.toString(),
       variants: variantsList,
     );
   }

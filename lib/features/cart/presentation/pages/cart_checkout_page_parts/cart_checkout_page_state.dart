@@ -23,6 +23,11 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
   String? _lastShippingRequestKey;
   bool? _shippingAvailable;
 
+  /// City/street the current shipping fee was quoted for. A pinned location
+  /// must be submitted with these, or the server prices a different zone.
+  String? _quotedCity;
+  String? _quotedStreet;
+
   @override
   void initState() {
     super.initState();
@@ -273,7 +278,9 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     // stores its zones using their canonical English names.
     city = _normalizeShippingCity(city);
     if (city.isEmpty) {
-      _shippingAvailable = null;
+      _quotedCity = null;
+      _quotedStreet = null;
+      if (mounted) setState(() => _shippingAvailable = null);
       return;
     }
 
@@ -307,6 +314,8 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
       setState(() {
         _liveShippingFee = rate.shippingFee;
         _shippingAvailable = true;
+        _quotedCity = city;
+        _quotedStreet = street;
       });
       LocationDiagnostics.log('Shipping rate request succeeded', {
         'generation': requestGeneration,
@@ -346,7 +355,8 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
 
     if (_isSubmitting) return;
 
-    if (_shippingAvailable != true) {
+    if (_shippingAvailable != true ||
+        (selectedAddress == null && (_quotedCity ?? '').isEmpty)) {
       _showSnackBar(
         l10n.pick(
           ar: 'تعذر تأكيد تكلفة الشحن لهذه المنطقة. يرجى اختيار عنوان أو منطقة مدعومة ثم المحاولة مرة أخرى.',
@@ -462,14 +472,13 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
         }
 
         // A. Payment Success (completeCallback)
-        if (session.successIndicator.trim().isNotEmpty &&
-            result.resultIndicator != null &&
-            result.resultIndicator!.trim().isNotEmpty) {
-          _verifySuccessIndicator(
-            expected: session.successIndicator,
-            actual: result.resultIndicator,
-          );
-        }
+        // The resultIndicator check is informational only: the card may
+        // already be charged, so reporting "failed" here invites a second
+        // payment. The server-to-server verify below is authoritative.
+        _logIndicatorMismatch(
+          expected: session.successIndicator,
+          actual: result.resultIndicator,
+        );
 
         try {
           // Tell the backend to verify the transaction with Mastercard server-to-server
@@ -515,16 +524,16 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     }
   }
 
-  void _verifySuccessIndicator({
+  void _logIndicatorMismatch({
     required String expected,
     required String? actual,
   }) {
     final normalizedExpected = expected.trim();
-    if (normalizedExpected.isEmpty) return;
-
-    if ((actual ?? '').trim() != normalizedExpected) {
-      throw Exception(
-        'Payment confirmation did not match the gateway session.',
+    final normalizedActual = (actual ?? '').trim();
+    if (normalizedExpected.isEmpty || normalizedActual.isEmpty) return;
+    if (normalizedActual != normalizedExpected) {
+      debugPrint(
+        '[Payment] resultIndicator does not match the session; relying on server verification.',
       );
     }
   }
@@ -541,9 +550,9 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
   }
 
   Future<void> _clearLocalCartState() async {
-    try {
-      await _cartRepository.clearCart();
-    } catch (_) {}
+    // The backend empties the cart during checkout and has no
+    // DELETE /api/carts route, so only local state is reset here and the
+    // badge is re-read from the server.
     if (!mounted) return;
     setState(() {
       _isSubmitting = false;
@@ -551,6 +560,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
       _stockIssueProductIds.clear();
     });
     _cartBadgeController.setItems(const <CartItemEntity>[]);
+    unawaited(_cartBadgeController.refresh());
   }
 
   Future<void> _openAddressesManager() async {
@@ -579,30 +589,21 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
   Map<String, dynamic> _addressPayload(LatLng location, {String? phone}) {
     final coordinates =
         '${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}';
-    final saved = _selectedSavedAddress;
-    final street = (saved != null && saved.street.isNotEmpty)
-        ? saved.street
+    final quotedStreet = _quotedStreet?.trim() ?? '';
+    final street = quotedStreet.isNotEmpty
+        ? '$quotedStreet ($coordinates)'
         : 'Pinned delivery location: $coordinates';
-    final city = (saved != null && saved.city.isNotEmpty)
-        ? _normalizeShippingCity(saved.city)
-        : 'Amman';
-    final state = (saved != null && saved.state.isNotEmpty)
-        ? saved.state
-        : 'Amman';
-    final postalCode = (saved != null && saved.postalCode.isNotEmpty)
-        ? saved.postalCode
-        : '11183';
-    final country = (saved != null && saved.country.isNotEmpty)
-        ? saved.country
-        : 'Jordan';
+    // _continuePayment only gets here once shipping was quoted for a city.
+    final city = _quotedCity ?? '';
     final resolvedPhone = phone ?? _phoneController.text.trim();
 
     return {
       'streetAddress': street,
       'city': city,
-      'state': state,
-      'postalCode': postalCode,
-      'country': country,
+      'state': city,
+      // Kept from the previous payload: the API may reject an empty value.
+      'postalCode': '11183',
+      'country': 'Jordan',
       'phone': resolvedPhone,
       'latitude': location.latitude,
       'longitude': location.longitude,

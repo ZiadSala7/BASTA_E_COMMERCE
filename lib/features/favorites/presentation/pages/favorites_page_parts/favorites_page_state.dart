@@ -13,12 +13,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Future<void> _refreshFavorites() async {
     setState(() => _errorMessage = null);
-    try {
-      await _favoritesController.refresh();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _errorMessage = _cleanError(error));
-    }
+    await _favoritesController.refresh();
+    final error = _favoritesController.lastError;
+    if (!mounted || error == null) return;
+    setState(() => _errorMessage = _cleanError(error));
   }
 
   @override

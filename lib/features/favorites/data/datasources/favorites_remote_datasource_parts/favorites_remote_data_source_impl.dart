@@ -8,7 +8,7 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
 
   @override
   Future<Set<String>> getFavoriteProductIds() async {
-    final response = await _dioConsumer.get(Endpoints.favorites);
+    final response = await _guard(() => _dioConsumer.get(Endpoints.favorites));
     return _dataList(
       response.data,
     ).map(_productIdFromFavorite).where((id) => id.isNotEmpty).toSet();
@@ -16,7 +16,7 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
 
   @override
   Future<List<HomeProductEntity>> getFavoriteProducts() async {
-    final response = await _dioConsumer.get(Endpoints.favorites);
+    final response = await _guard(() => _dioConsumer.get(Endpoints.favorites));
     return _dataList(
       response.data,
     ).map(_productFromFavorite).whereType<HomeProductEntity>().toList();
@@ -24,10 +24,20 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
 
   @override
   Future<void> toggleFavorite(String productId) async {
-    await _dioConsumer.post(
-      Endpoints.toggleFavorite,
-      data: {'productId': productId},
+    await _guard(
+      () => _dioConsumer.post(
+        Endpoints.toggleFavorite,
+        data: {'productId': productId},
+      ),
     );
+  }
+
+  Future<Response> _guard(Future<Response> Function() request) async {
+    try {
+      return await request();
+    } on DioException catch (error) {
+      throw Exception(apiErrorMessage(error));
+    }
   }
 
   List<dynamic> _dataList(dynamic data) {
@@ -48,7 +58,9 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
       }
     }
 
-    if (data is Map) {
+    // Only convert maps that are not already Map<String, dynamic>; otherwise
+    // this call would recurse forever on `{}` or `{"data": {}}`.
+    if (data is Map && data is! Map<String, dynamic>) {
       return _dataList(Map<String, dynamic>.from(data));
     }
 

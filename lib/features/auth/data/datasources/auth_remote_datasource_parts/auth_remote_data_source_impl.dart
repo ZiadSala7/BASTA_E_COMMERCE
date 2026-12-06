@@ -204,14 +204,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       await _dioConsumer.delete(Endpoints.deleteAccount);
     } on DioException catch (error, stackTrace) {
-      log('Delete account request failed', error: error, stackTrace: stackTrace);
-      final statusCode = error.response?.statusCode;
-      if (statusCode == 404 || statusCode == 405 || statusCode == 501) {
-        log(
-          'Delete account endpoint not supported on backend yet ($statusCode). Falling back to local session termination.',
-        );
-        return;
-      }
+      log(
+        'Delete account request failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      // Never report a deletion the server did not perform.
       throw Exception(_messageFromDio(error));
     }
   }
@@ -316,43 +314,5 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     return '$start...$end (${token.length} chars)';
   }
 
-  String _messageFromDio(DioException error) {
-    final data = error.response?.data;
-    final map = _asMap(data);
-    final directMessage = map['message']?.toString();
-    if (directMessage != null && directMessage.isNotEmpty) {
-      return directMessage;
-    }
-
-    final errors = map['errors'];
-    if (errors is List && errors.isNotEmpty) {
-      return errors.first.toString();
-    }
-
-    if (errors is Map && errors.isNotEmpty) {
-      final firstValue = errors.values.first;
-      if (firstValue is List && firstValue.isNotEmpty) {
-        return firstValue.first.toString();
-      }
-
-      return firstValue.toString();
-    }
-
-    final apiError = map['error'];
-    if (apiError != null && apiError.toString().isNotEmpty) {
-      return apiError.toString();
-    }
-
-    if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return 'The server took too long to respond. Please try again.';
-    }
-
-    if (error.type == DioExceptionType.connectionError) {
-      return 'Unable to reach the server. Check your internet connection.';
-    }
-
-    return error.message ?? 'Authentication request failed.';
-  }
+  String _messageFromDio(DioException error) => apiErrorMessage(error);
 }
