@@ -1,4 +1,4 @@
-import '../../../../core/api/api_keys.dart';
+import '../../../../core/utils/media_url.dart';
 import '../../domain/entities/home_banner_entity.dart';
 
 class HomeBannerModel extends HomeBannerEntity {
@@ -14,9 +14,9 @@ class HomeBannerModel extends HomeBannerEntity {
     return HomeBannerModel(
       id: (json['id'] ?? '').toString(),
       title: (json['title'] ?? json['name'] ?? '').toString(),
-      imageUrl: _absoluteUrl(
-        (json['imageUrl'] ?? json['image_url'] ?? '').toString(),
-      ),
+      imageUrl:
+          resolveMediaUrl(json['imageUrl'] ?? json['image_url'], trim: false) ??
+          '',
       // The API sends `linkUrl`; the other keys are kept for older payloads.
       targetUrl: _nonEmpty(
         json['linkUrl'] ??
@@ -32,19 +32,5 @@ class HomeBannerModel extends HomeBannerEntity {
   static String? _nonEmpty(Object? value) {
     final text = value?.toString().trim() ?? '';
     return text.isEmpty ? null : text;
-  }
-
-  static String _absoluteUrl(String url) {
-    if (url.isEmpty ||
-        url.startsWith('http://') ||
-        url.startsWith('https://')) {
-      return url;
-    }
-
-    final baseUrl = ApiKeys.baseUrl.endsWith('/')
-        ? ApiKeys.baseUrl.substring(0, ApiKeys.baseUrl.length - 1)
-        : ApiKeys.baseUrl;
-    final path = url.startsWith('/') ? url : '/$url';
-    return '$baseUrl$path';
   }
 }

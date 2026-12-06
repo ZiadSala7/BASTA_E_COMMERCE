@@ -1,4 +1,4 @@
-import '../../../../core/api/api_keys.dart';
+import '../../../../core/utils/media_url.dart';
 import '../../domain/entities/cart_item_entity.dart';
 
 class ProductImageModel extends ProductImageEntity {
@@ -13,14 +13,12 @@ class ProductImageModel extends ProductImageEntity {
     return ProductImageModel(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
       productId: (json['productId'] ?? json['product_id'] ?? '').toString(),
-      imageUrl: _absoluteUrl(
-        (json['imageUrl'] ??
-                json['image_url'] ??
-                json['url'] ??
-                json['src'] ??
-                '')
-            .toString(),
-      ),
+      imageUrl:
+          resolveMediaUrl(
+            json['imageUrl'] ?? json['image_url'] ?? json['url'] ?? json['src'],
+            trim: false,
+          ) ??
+          '',
       orderIndex:
           (json['orderIndex'] ?? json['order_index'] as num?)?.toInt() ?? 0,
     );
@@ -33,17 +31,6 @@ class ProductImageModel extends ProductImageEntity {
       'imageUrl': imageUrl,
       'orderIndex': orderIndex,
     };
-  }
-
-  static String _absoluteUrl(String url) {
-    if (url.isEmpty) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-
-    final baseUrl = ApiKeys.baseUrl.endsWith('/')
-        ? ApiKeys.baseUrl.substring(0, ApiKeys.baseUrl.length - 1)
-        : ApiKeys.baseUrl;
-    final path = url.startsWith('/') ? url : '/$url';
-    return '$baseUrl$path';
   }
 }
 
@@ -126,7 +113,7 @@ class CartItemModel extends CartItemEntity {
             ProductImageModel(
               id: '',
               productId: productId,
-              imageUrl: ProductImageModel._absoluteUrl(img),
+              imageUrl: resolveMediaUrl(img, trim: false) ?? '',
               orderIndex: imagesList.length,
             ),
           );
@@ -360,7 +347,7 @@ class CartItemModel extends CartItemEntity {
         product['thumbnail'];
 
     if (direct != null && direct.toString().trim().isNotEmpty) {
-      return ProductImageModel._absoluteUrl(direct.toString().trim());
+      return resolveMediaUrl(direct) ?? '';
     }
 
     return '';

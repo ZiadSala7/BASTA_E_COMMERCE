@@ -1,5 +1,5 @@
 import '../../domain/entities/home_category_entity.dart';
-import 'home_media_url.dart';
+import '../../../../core/utils/media_url.dart';
 
 class HomeCategoryModel extends HomeCategoryEntity {
   const HomeCategoryModel({
@@ -17,8 +17,8 @@ class HomeCategoryModel extends HomeCategoryEntity {
       slug: (json['slug'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
       imageUrl:
-          resolveHomeMediaUrl(json['imageUrl']) ??
-          resolveHomeMediaUrl(json['image_url']),
+          resolveMediaUrl(json['imageUrl']) ??
+          resolveMediaUrl(json['image_url']),
     );
   }
 }

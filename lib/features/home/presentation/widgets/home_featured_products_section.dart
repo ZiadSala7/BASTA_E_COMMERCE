@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/app_localizations_x.dart';
-import '../../../../core/api/api_keys.dart';
+import '../../../../core/utils/media_url.dart';
 import '../../../../core/widgets/common/section_header.dart';
 import '../../../../core/widgets/products/product_card.dart';
 import '../../../../l10n/app_localizations.dart';
