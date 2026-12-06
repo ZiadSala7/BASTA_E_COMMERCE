@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/notifications/local_notification_service.dart';
 import '../../../../core/notifications/notification_navigator.dart';
 import '../repositories/notifications_repository.dart';
 
@@ -19,6 +18,14 @@ class NotificationsController extends ChangeNotifier {
   StreamSubscription<String>? _tokenRefreshSubscription;
   StreamSubscription<RemoteMessage>? _foregroundSubscription;
   StreamSubscription<RemoteMessage>? _openedAppSubscription;
+
+  /// The OS permission prompt is shown at most once per app run, even across
+  /// logout/login; later checks read the current status without prompting.
+  bool _permissionRequested = false;
+
+  /// Token registration for the signed-in user; cleared on logout so the next
+  /// login sends its token again. Revisiting home does not repeat it.
+  Future<bool>? _pushRegistration;
 
   int get unreadCount => _unreadCount;
   bool get hasUnread => _unreadCount > 0;
@@ -54,6 +61,7 @@ class NotificationsController extends ChangeNotifier {
   Future<void> resetForLogout() async {
     await _tokenRefreshSubscription?.cancel();
     _tokenRefreshSubscription = null;
+    _pushRegistration = null;
     setUnreadCount(0);
     try {
       await _messaging.deleteToken();
@@ -62,26 +70,35 @@ class NotificationsController extends ChangeNotifier {
     }
   }
 
+  /// Called when the signed-in home opens. This is the only place the app
+  /// asks for notification permission: never at launch or during onboarding.
   Future<void> setupAfterLogin({String? role}) async {
     if (role != null && role.toUpperCase() != 'CUSTOMER') return;
 
     await refreshUnreadCount();
-    await _registerFcmToken();
+    final registration = _pushRegistration ??= _registerFcmToken();
+    if (!await registration && identical(_pushRegistration, registration)) {
+      _pushRegistration = null; // Failed: retry on the next home visit.
+    }
     _listenForPushEvents();
     await checkInitialMessage();
   }
 
-  Future<void> _registerFcmToken() async {
+  /// On Android 13+ this also asks for POST_NOTIFICATIONS, so no second
+  /// request through flutter_local_notifications is needed.
+  Future<NotificationSettings> _notificationSettings() {
+    if (_permissionRequested) return _messaging.getNotificationSettings();
+    _permissionRequested = true;
+    return _messaging.requestPermission(alert: true, badge: true, sound: true);
+  }
+
+  /// Returns false only when registration failed and is worth retrying.
+  Future<bool> _registerFcmToken() async {
     try {
-      final settings = await _messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      await LocalNotificationService.requestPermissions();
+      final settings = await _notificationSettings();
 
       if (settings.authorizationStatus == AuthorizationStatus.denied) {
-        return;
+        return true;
       }
 
       final token = await _messaging.getToken();
@@ -95,8 +112,10 @@ class NotificationsController extends ChangeNotifier {
           _repository.updateFcmToken(token);
         }
       });
+      return true;
     } catch (_) {
       // Push registration should not block login.
+      return false;
     }
   }
 

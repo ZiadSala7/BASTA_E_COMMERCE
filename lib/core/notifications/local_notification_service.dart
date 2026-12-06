@@ -67,16 +67,6 @@ class LocalNotificationService {
     _initialized = true;
   }
 
-  static Future<void> requestPermissions() async {
-    await initialize();
-
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
-  }
-
   static Future<void> configureForegroundPresentation() {
     return FirebaseMessaging.instance
         .setForegroundNotificationPresentationOptions(

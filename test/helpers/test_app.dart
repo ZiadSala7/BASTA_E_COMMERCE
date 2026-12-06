@@ -29,6 +29,45 @@ class FakeSocialAuth implements FirebaseSocialAuthDataSource {
 class FakeMessaging implements FirebaseMessaging {
   int deletedTokens = 0;
 
+  /// How many times the OS permission prompt would have been shown.
+  int permissionRequests = 0;
+
+  /// What the user answers / the device currently allows.
+  AuthorizationStatus status = AuthorizationStatus.authorized;
+
+  NotificationSettings get _settings => NotificationSettings(
+    alert: AppleNotificationSetting.enabled,
+    announcement: AppleNotificationSetting.disabled,
+    authorizationStatus: status,
+    badge: AppleNotificationSetting.enabled,
+    carPlay: AppleNotificationSetting.disabled,
+    lockScreen: AppleNotificationSetting.enabled,
+    notificationCenter: AppleNotificationSetting.enabled,
+    showPreviews: AppleShowPreviewSetting.always,
+    timeSensitive: AppleNotificationSetting.disabled,
+    criticalAlert: AppleNotificationSetting.disabled,
+    sound: AppleNotificationSetting.enabled,
+    providesAppNotificationSettings: AppleNotificationSetting.disabled,
+  );
+
+  @override
+  Future<NotificationSettings> requestPermission({
+    bool alert = true,
+    bool announcement = false,
+    bool badge = true,
+    bool carPlay = false,
+    bool criticalAlert = false,
+    bool provisional = false,
+    bool sound = true,
+    bool providesAppNotificationSettings = false,
+  }) async {
+    permissionRequests++;
+    return _settings;
+  }
+
+  @override
+  Future<NotificationSettings> getNotificationSettings() async => _settings;
+
   @override
   Future<void> deleteToken() async => deletedTokens++;
 
