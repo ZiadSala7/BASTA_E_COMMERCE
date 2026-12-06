@@ -28,6 +28,16 @@ void main() {
   List<RequestOptions> productRequests(FakeApi api) =>
       api.requests.where(isProductsRequest).toList();
 
+  // A short first page makes the screen fetch page 2 on its own, so tests
+  // about the first page ignore those follow-up requests.
+  List<RequestOptions> firstPageRequests(FakeApi api) => productRequests(
+    api,
+  ).where((request) => '${request.queryParameters['page']}' == '1').toList();
+
+  List<String> requestedPages(FakeApi api) => productRequests(
+    api,
+  ).map((request) => '${request.queryParameters['page']}').toList();
+
   List<String> shownTitles(WidgetTester tester) => tester
       .widgetList<ProductCard>(find.byType(ProductCard))
       .map((card) => card.title)
@@ -69,9 +79,9 @@ void main() {
 
         await pumpPage(tester, const ProductsListingPage());
         await settle(tester);
-        expect(productRequests(api), hasLength(1));
+        expect(firstPageRequests(api), hasLength(1));
         expect(
-          productRequests(api).single.queryParameters.containsKey('search'),
+          firstPageRequests(api).single.queryParameters.containsKey('search'),
           isFalse,
         );
 
@@ -79,13 +89,21 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         await tester.enterText(find.byType(TextField), 'شاحن');
         await tester.pump(const Duration(milliseconds: 300));
-        expect(productRequests(api), hasLength(1), reason: 'still debouncing');
+        expect(
+          firstPageRequests(api),
+          hasLength(1),
+          reason: 'still debouncing',
+        );
 
         await tester.pump(const Duration(milliseconds: 150));
         await settle(tester);
 
-        expect(productRequests(api), hasLength(2), reason: 'one request only');
-        final query = api.lastRequestTo('api/products').queryParameters;
+        expect(
+          firstPageRequests(api),
+          hasLength(2),
+          reason: 'one request only',
+        );
+        final query = firstPageRequests(api).last.queryParameters;
         expect(query['search'], 'شاحن');
         expect(query['page'], 1);
         expect(shownTitles(tester), ['كابل سريع']);
@@ -117,7 +135,7 @@ void main() {
         await tester.tap(find.text('مسح الفلاتر').last);
         await settle(tester);
 
-        final query = api.lastRequestTo('api/products').queryParameters;
+        final query = firstPageRequests(api).last.queryParameters;
         expect(query.containsKey('search'), isFalse);
         expect(query['page'], 1);
         expect(find.byType(ProductCard), findsNWidgets(2));
@@ -259,6 +277,108 @@ void main() {
         ).map((request) => '${request.queryParameters['page']}').toList();
         expect(pages, ['1', '2']);
         expect(gridItemCount(tester), 12, reason: 'no duplicates');
+        await unmount(tester);
+      });
+    });
+  });
+
+  group('short first page', () {
+    // Page 1 has 3 products, too few to scroll on any phone; [next] answers
+    // page 2 and later.
+    FakeApi serve(FakeApi api, FakeReply Function(String page) next) {
+      api.handler = (request) {
+        if (!isProductsRequest(request)) {
+          return FakeReply.json(200, emptyListBody());
+        }
+        final page = '${request.queryParameters['page']}';
+        if (page == '1') {
+          return FakeReply.json(200, listBody(productsRange(0, 3)));
+        }
+        return next(page);
+      };
+      return api;
+    }
+
+    testWidgets('loads the next page without any scroll', (tester) async {
+      await ignoringFontErrors(() async {
+        final api = serve(
+          await setUpTestApp(),
+          (page) => page == '2'
+              ? FakeReply.json(200, listBody(productsRange(3, 2)))
+              : FakeReply.json(200, emptyListBody()),
+        );
+
+        await pumpPage(tester, const ProductsListingPage());
+        await settle(tester);
+
+        expect(requestedPages(api).take(2), ['1', '2']);
+        expect(gridItemCount(tester), 5);
+        expect(find.text('منتج 0'), findsOneWidget);
+        await unmount(tester);
+      });
+    });
+
+    testWidgets('an empty next page stops further requests', (tester) async {
+      await ignoringFontErrors(() async {
+        final api = serve(
+          await setUpTestApp(),
+          (_) => FakeReply.json(200, emptyListBody()),
+        );
+
+        await pumpPage(tester, const ProductsListingPage());
+        await settle(tester);
+        await settle(tester);
+
+        expect(requestedPages(api), ['1', '2']);
+        expect(gridItemCount(tester), 3);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await unmount(tester);
+      });
+    });
+
+    testWidgets('an error on the next page is readable and stops loading', (
+      tester,
+    ) async {
+      await ignoringFontErrors(() async {
+        final api = serve(
+          await setUpTestApp(),
+          (_) => FakeReply.text(500, '<html>Internal Server Error</html>'),
+        );
+
+        await pumpPage(tester, const ProductsListingPage());
+        await settle(tester);
+        await settle(tester);
+
+        expect(requestedPages(api), ['1', '2']);
+        expect(
+          find.text('الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('DioException'), findsNothing);
+        expect(find.textContaining('Exception'), findsNothing);
+        expect(gridItemCount(tester), 3, reason: 'page 1 stays on screen');
+        await unmount(tester);
+      });
+    });
+
+    testWidgets('a failed connection on the first page is readable', (
+      tester,
+    ) async {
+      await ignoringFontErrors(() async {
+        final api = await setUpTestApp();
+        api.handler = (request) => isProductsRequest(request)
+            ? FakeReply.failure(DioExceptionType.connectionError)
+            : FakeReply.json(200, emptyListBody());
+
+        await pumpPage(tester, const ProductsListingPage());
+        await settle(tester);
+
+        expect(requestedPages(api), ['1']);
+        expect(
+          find.text('تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Exception'), findsNothing);
         await unmount(tester);
       });
     });
