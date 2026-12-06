@@ -71,14 +71,45 @@ class FakeMessaging implements FirebaseMessaging {
   @override
   Future<void> deleteToken() async => deletedTokens++;
 
+  /// When set, [getToken] waits for it, so a test can act (e.g. log out)
+  /// while the token is still being fetched.
+  Completer<String?>? tokenGate;
+
+  /// How many times [getToken] was called.
+  int tokenRequests = 0;
+
   @override
   Future<String?> getToken({
     String? vapidKey,
     String? serviceWorkerScriptPath,
-  }) async => 'fake-fcm-token';
+  }) async {
+    tokenRequests++;
+    final gate = tokenGate;
+    if (gate != null) return gate.future;
+    return 'fake-fcm-token';
+  }
+
+  final List<StreamController<String>> _refreshStreams = [];
+
+  /// `onTokenRefresh` listeners that are still subscribed.
+  int activeRefreshListeners = 0;
 
   @override
-  Stream<String> get onTokenRefresh => const Stream<String>.empty();
+  Stream<String> get onTokenRefresh {
+    final controller = StreamController<String>(
+      onListen: () => activeRefreshListeners++,
+      onCancel: () => activeRefreshListeners--,
+    );
+    _refreshStreams.add(controller);
+    return controller.stream;
+  }
+
+  /// Simulates Firebase rotating the token: every live listener gets it.
+  void emitTokenRefresh(String token) {
+    for (final controller in _refreshStreams) {
+      if (controller.hasListener) controller.add(token);
+    }
+  }
 
   @override
   Future<RemoteMessage?> getInitialMessage() async => null;
