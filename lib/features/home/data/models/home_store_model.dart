@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../domain/entities/home_store_entity.dart';
+import 'home_media_url.dart';
 
 class HomeStoreModel extends HomeStoreEntity {
   const HomeStoreModel({
@@ -11,6 +12,7 @@ class HomeStoreModel extends HomeStoreEntity {
     required super.description,
     required super.status,
     required super.createdAt,
+    super.logoUrl,
   });
 
   factory HomeStoreModel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,9 @@ class HomeStoreModel extends HomeStoreEntity {
       description: _textFromJson(json['description']),
       status: (json['status'] ?? '').toString(),
       createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()),
+      logoUrl:
+          resolveHomeMediaUrl(json['logoUrl']) ??
+          resolveHomeMediaUrl(json['logo_url']),
     );
   }
 

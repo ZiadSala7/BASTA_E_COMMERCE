@@ -6,6 +6,7 @@ class _CategoryData {
   final IconData icon;
   final Color accent;
   final HomeCategoryEntity? category;
+  final String? imageUrl;
 
   const _CategoryData({
     required this.label,
@@ -13,5 +14,6 @@ class _CategoryData {
     required this.icon,
     required this.accent,
     this.category,
+    this.imageUrl,
   });
 }

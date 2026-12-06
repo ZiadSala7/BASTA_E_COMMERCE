@@ -1,4 +1,5 @@
 import '../../domain/entities/home_category_entity.dart';
+import 'home_media_url.dart';
 
 class HomeCategoryModel extends HomeCategoryEntity {
   const HomeCategoryModel({
@@ -6,6 +7,7 @@ class HomeCategoryModel extends HomeCategoryEntity {
     required super.name,
     required super.slug,
     required super.description,
+    super.imageUrl,
   });
 
   factory HomeCategoryModel.fromJson(Map<String, dynamic> json) {
@@ -14,6 +16,9 @@ class HomeCategoryModel extends HomeCategoryEntity {
       name: (json['name'] ?? '').toString(),
       slug: (json['slug'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
+      imageUrl:
+          resolveHomeMediaUrl(json['imageUrl']) ??
+          resolveHomeMediaUrl(json['image_url']),
     );
   }
 }
