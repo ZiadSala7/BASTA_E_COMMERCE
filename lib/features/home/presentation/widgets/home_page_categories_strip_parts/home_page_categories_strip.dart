@@ -41,6 +41,7 @@ class HomePageCategoriesStrip extends StatelessWidget {
           icon: _iconForSlug(category.slug),
           accent: _accents[(index + 1) % _accents.length],
           category: category,
+          imageUrl: category.imageUrl,
         );
       }),
     ];

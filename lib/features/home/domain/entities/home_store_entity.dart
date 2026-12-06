@@ -6,6 +6,7 @@ class HomeStoreEntity {
   final String description;
   final String status;
   final DateTime? createdAt;
+  final String? logoUrl;
 
   const HomeStoreEntity({
     required this.id,
@@ -15,5 +16,6 @@ class HomeStoreEntity {
     required this.description,
     required this.status,
     required this.createdAt,
+    this.logoUrl,
   });
 }

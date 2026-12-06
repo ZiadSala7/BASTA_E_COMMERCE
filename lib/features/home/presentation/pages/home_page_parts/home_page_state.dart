@@ -89,6 +89,7 @@ class _HomePageState extends State<HomePage> {
       name: store.name,
       slug: store.slug,
       description: store.description,
+      imageUrl: store.logoUrl ?? '',
     );
   }
 

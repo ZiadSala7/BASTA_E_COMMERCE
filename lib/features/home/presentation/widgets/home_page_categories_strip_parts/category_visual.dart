@@ -7,6 +7,9 @@ class _CategoryVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final icon = Icon(data.icon, color: data.accent, size: 25);
+    final imageUrl = data.imageUrl;
+
     return Container(
       width: 48,
       height: 48,
@@ -15,7 +18,20 @@ class _CategoryVisual extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: data.accent.withOpacity(0.18)),
       ),
-      child: Icon(data.icon, color: data.accent, size: 25),
+      clipBehavior: Clip.antiAlias,
+      child: imageUrl == null || imageUrl.isEmpty
+          ? icon
+          : Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              width: 48,
+              height: 48,
+              errorBuilder: (_, _, _) => icon,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) return child;
+                return icon;
+              },
+            ),
     );
   }
 }

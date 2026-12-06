@@ -28,7 +28,7 @@ class _StoreListingCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _StoreIcon(),
+                _StoreIcon(logoUrl: store.logoUrl),
                 const SizedBox(height: 12),
                 Text(
                   store.name,
