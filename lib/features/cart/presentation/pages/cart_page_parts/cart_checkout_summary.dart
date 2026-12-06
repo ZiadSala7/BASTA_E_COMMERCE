@@ -6,6 +6,7 @@ class _CartCheckoutSummary extends StatelessWidget {
     required this.shipping,
     required this.discount,
     required this.onCheckout,
+    this.couponCode,
   });
 
   final double subtotal;
@@ -13,11 +14,16 @@ class _CartCheckoutSummary extends StatelessWidget {
   final double discount;
   final VoidCallback onCheckout;
 
+  /// Coupon in effect, if any. Shown even when its discount is not known
+  /// yet (the server then applies it at checkout).
+  final String? couponCode;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final total = subtotal + shipping - discount;
+    final code = couponCode;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
@@ -55,11 +61,19 @@ class _CartCheckoutSummary extends StatelessWidget {
             //   label: l10n.pick(ar: 'الشحن', en: 'Shipping'),
             //   value: _money(shipping, context),
             // ),
-            if (discount > 0) ...[
+            if (code != null || discount > 0) ...[
               const SizedBox(height: 6),
+              // Same wording as the checkout page's totals panel.
               _SummaryRow(
-                label: l10n.pick(ar: 'خصم الكوبون', en: 'Coupon discount'),
-                value: '-${_money(discount, context)}',
+                label: code != null
+                    ? l10n.pick(ar: 'خصم الكوبون ($code)', en: 'Coupon ($code)')
+                    : l10n.pick(ar: 'خصم الكوبون', en: 'Coupon discount'),
+                value: discount > 0
+                    ? '-${_money(discount, context)}'
+                    : l10n.pick(
+                        ar: 'يُطبّق عند الدفع',
+                        en: 'Applied at checkout',
+                      ),
                 valueColor: AppColors.accentGreen,
               ),
             ],

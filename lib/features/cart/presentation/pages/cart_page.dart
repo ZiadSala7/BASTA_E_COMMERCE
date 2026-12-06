@@ -14,6 +14,7 @@ import '../../../../core/widgets/status/empty_state.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../account/data/datasources/saved_addresses_local_datasource.dart';
 import '../../../account/data/models/saved_address_model.dart';
+import '../../domain/entities/cart_data_entity.dart';
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/repositories/cart_repository.dart';
 import '../../domain/services/cart_badge_controller.dart';

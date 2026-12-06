@@ -17,15 +17,19 @@ class _SummaryRow extends StatelessWidget {
 
     return Row(
       children: [
-        Text(
-          label,
-          style: GoogleFonts.cairo(
-            color: colorScheme.onSurfaceVariant,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.cairo(
+              color: colorScheme.onSurfaceVariant,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 8),
         Text(
           value,
           style: GoogleFonts.cairo(
