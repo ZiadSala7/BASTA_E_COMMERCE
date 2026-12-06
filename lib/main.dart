@@ -47,7 +47,8 @@ Future<void> main() async {
   }
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await LocalNotificationService.initialize();
-  await LocalNotificationService.requestPermissions();
+  // The notification permission prompt is shown after login, from
+  // NotificationsController.setupAfterLogin, not here at launch.
   await LocalNotificationService.configureForegroundPresentation();
   LocalNotificationService.listenForForegroundMessages();
 
