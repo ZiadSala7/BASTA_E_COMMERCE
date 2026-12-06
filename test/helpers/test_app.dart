@@ -147,45 +147,47 @@ Future<void> ignoringFontErrors(Future<void> Function() body) {
 /// Tests normally draw every glyph as a full square, which makes Arabic text
 /// several times wider than on a phone and invents overflows. Load the real
 /// font files under the family names the app asks for, so layout checks
-/// measure what users see. Cairo SemiBold/Bold/Black are not in the repo, so
-/// ExtraBold (slightly wider) stands in for them: a conservative choice.
+/// measure what users see. Cairo and Space Mono come from the same files the
+/// app bundles for google_fonts (assets/google_fonts), one per weight.
 Future<void> loadRealFonts() async {
   Future<void> load(String family, List<String> files) async {
     final loader = FontLoader(family);
     for (final file in files) {
-      final bytes = await File('assets/fonts/$file').readAsBytes();
+      final bytes = await File(file).readAsBytes();
       loader.addFont(Future.value(ByteData.sublistView(bytes)));
     }
     await loader.load();
   }
 
-  const regular = 'Cairo-Regular.ttf';
-  const medium = 'Cairo-Medium.ttf';
-  const heavy = 'Cairo-ExtraBold.ttf';
-  final cairo = <String, String>{
+  const googleFonts = 'assets/google_fonts';
+  const regular = '$googleFonts/Cairo-Regular.ttf';
+  final bundled = <String, String>{
+    // 200/300 are not bundled (the app never asks for them).
     'Cairo_200': regular,
     'Cairo_300': regular,
     'Cairo_regular': regular,
-    'Cairo_500': medium,
-    'Cairo_600': heavy,
-    'Cairo_700': heavy,
-    'Cairo_800': heavy,
-    'Cairo_900': heavy,
-    'Cairo_1000': heavy,
+    'Cairo_500': '$googleFonts/Cairo-Medium.ttf',
+    'Cairo_600': '$googleFonts/Cairo-SemiBold.ttf',
+    'Cairo_700': '$googleFonts/Cairo-Bold.ttf',
+    'Cairo_800': '$googleFonts/Cairo-ExtraBold.ttf',
+    'Cairo_900': '$googleFonts/Cairo-Black.ttf',
+    'Cairo_1000': '$googleFonts/Cairo-Black.ttf',
+    'SpaceMono_regular': '$googleFonts/SpaceMono-Regular.ttf',
+    'SpaceMono_700': '$googleFonts/SpaceMono-Bold.ttf',
   };
-  for (final entry in cairo.entries) {
+  for (final entry in bundled.entries) {
     await load(entry.key, [entry.value]);
   }
   await load('NotoSansArabic', [
-    'NotoSansArabic-Regular.ttf',
-    'NotoSansArabic-Medium.ttf',
-    'NotoSansArabic-Bold.ttf',
+    'assets/fonts/NotoSansArabic-Regular.ttf',
+    'assets/fonts/NotoSansArabic-Medium.ttf',
+    'assets/fonts/NotoSansArabic-Bold.ttf',
   ]);
   await load('Montserrat', [
-    'Montserrat-Regular.ttf',
-    'Montserrat-Medium.ttf',
-    'Montserrat-ExtraBold.ttf',
+    'assets/fonts/Montserrat-Regular.ttf',
+    'assets/fonts/Montserrat-Medium.ttf',
+    'assets/fonts/Montserrat-ExtraBold.ttf',
   ]);
   // Default Material text (Roboto) falls back to the Arabic font as well.
-  await load('Roboto', ['NotoSansArabic-Regular.ttf']);
+  await load('Roboto', ['assets/fonts/NotoSansArabic-Regular.ttf']);
 }
