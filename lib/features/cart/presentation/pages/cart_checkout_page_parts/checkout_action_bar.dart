@@ -2,6 +2,9 @@ part of '../cart_checkout_page.dart';
 
 class _CheckoutActionBar extends StatelessWidget {
   final double total;
+
+  /// True while shipping is not quoted yet, so [total] excludes it.
+  final bool shippingPending;
   final bool isLoading;
   final bool isEnabled;
   final VoidCallback onPay;
@@ -9,6 +12,7 @@ class _CheckoutActionBar extends StatelessWidget {
   const _CheckoutActionBar({
     required this.total,
     required this.isLoading,
+    this.shippingPending = false,
     required this.isEnabled,
     required this.onPay,
   });
@@ -40,7 +44,14 @@ class _CheckoutActionBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.grandTotal,
+                    shippingPending
+                        ? l10n.pick(
+                            ar: '${l10n.grandTotal} (بدون الشحن)',
+                            en: '${l10n.grandTotal} (excl. shipping)',
+                          )
+                        : l10n.grandTotal,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(
                       color: colorScheme.onSurfaceVariant,
                       fontSize: 12,

@@ -17,25 +17,30 @@ class _TotalLine extends StatelessWidget {
 
     return Row(
       children: [
-        Text(
-          label,
-          style: GoogleFonts.cairo(
-            color: isBold
-                ? colorScheme.onSurface
-                : colorScheme.onSurfaceVariant,
-            fontSize: isBold ? 14.5 : 13,
-            fontWeight: isBold ? FontWeight.w900 : FontWeight.w700,
+        Flexible(
+          child: Text(
+            label,
+            style: GoogleFonts.cairo(
+              color: isBold
+                  ? colorScheme.onSurface
+                  : colorScheme.onSurfaceVariant,
+              fontSize: isBold ? 14.5 : 13,
+              fontWeight: isBold ? FontWeight.w900 : FontWeight.w700,
+            ),
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: GoogleFonts.cairo(
-            color: isBold
-                ? AppColors.primaryFor(context)
-                : colorScheme.onSurface,
-            fontSize: isBold ? 16 : 13,
-            fontWeight: isBold ? FontWeight.w900 : FontWeight.w800,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: GoogleFonts.cairo(
+              color: isBold
+                  ? AppColors.primaryFor(context)
+                  : colorScheme.onSurface,
+              fontSize: isBold ? 16 : 13,
+              fontWeight: isBold ? FontWeight.w900 : FontWeight.w800,
+            ),
           ),
         ),
       ],

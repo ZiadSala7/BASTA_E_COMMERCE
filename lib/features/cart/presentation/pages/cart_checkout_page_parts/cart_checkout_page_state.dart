@@ -18,7 +18,9 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
   int _selectedPaymentMethod = 1;
   LatLng? _selectedDeliveryLocation;
   String? _selectedAddressId;
-  double _liveShippingFee = 5.0;
+
+  /// Null until the server quotes shipping for the chosen address.
+  double? _liveShippingFee;
   int _shippingRequestGeneration = 0;
   String? _lastShippingRequestKey;
   bool? _shippingAvailable;
@@ -27,6 +29,11 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
   /// must be submitted with these, or the server prices a different zone.
   String? _quotedCity;
   String? _quotedStreet;
+
+  /// Coupon the server reports on the cart, used when the page was opened
+  /// without one (e.g. "Buy now" or the /checkout route).
+  String? _cartCouponCode;
+  double _cartCouponDiscount = 0;
 
   @override
   void initState() {
@@ -61,6 +68,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
           ? null
           : _CheckoutActionBar(
               total: _total,
+              shippingPending: _shipping == null,
               isLoading: _isSubmitting,
               isEnabled: _shippingAvailable == true,
               onPay: _continuePayment,
@@ -159,7 +167,9 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
           _TotalsPanel(
             subtotal: _subtotal,
             shipping: _shipping,
-            discount: widget.couponDiscount,
+            shippingUnavailable: _shippingAvailable == false,
+            couponCode: _couponCode,
+            discount: _couponDiscount,
             total: _total,
           ),
         ],
@@ -176,7 +186,8 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     });
 
     try {
-      final items = await _cartRepository.getCartItems();
+      final cart = await _cartRepository.getCart();
+      final items = cart.items;
       final addresses = SavedAddressesLocalDataSource.load();
       final selectedAddressId = _resolveSelectedAddressId(addresses);
       UserEntity? currentUser;
@@ -189,6 +200,8 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
         _items
           ..clear()
           ..addAll(items);
+        _cartCouponCode = cart.appliedCouponCode;
+        _cartCouponDiscount = cart.couponDiscount;
         _savedAddresses
           ..clear()
           ..addAll(addresses);
@@ -330,7 +343,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
       );
       setState(() {
         _shippingAvailable = false;
-        _liveShippingFee = 0;
+        _liveShippingFee = null;
       });
       _showSnackBar(_cleanError(error));
     }
@@ -401,7 +414,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
       final checkout = await _ordersRepository.checkout(
         address: addressPayload,
         paymentMethod: _selectedPaymentMethod == 1 ? 'CARD' : 'COD',
-        couponCode: widget.couponCode,
+        couponCode: _couponCode,
       );
 
       if (!mounted) return;
@@ -723,9 +736,24 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     (total, item) => total + (item.activePrice * item.quantity),
   );
 
-  double get _shipping => _items.isEmpty ? 0 : _liveShippingFee;
+  /// Null while no confirmed quote exists, so no placeholder fee is shown.
+  double? get _shipping {
+    if (_items.isEmpty) return 0;
+    return _shippingAvailable == true ? _liveShippingFee : null;
+  }
 
-  double get _total => (_subtotal + _shipping - widget.couponDiscount)
+  bool get _hasPassedCoupon => (widget.couponCode?.trim() ?? '').isNotEmpty;
+
+  String? get _couponCode {
+    final code = _hasPassedCoupon ? widget.couponCode : _cartCouponCode;
+    final trimmed = code?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  double get _couponDiscount =>
+      _hasPassedCoupon ? widget.couponDiscount : _cartCouponDiscount;
+
+  double get _total => (_subtotal + (_shipping ?? 0) - _couponDiscount)
       .clamp(0, double.infinity)
       .toDouble();
 
