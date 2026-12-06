@@ -204,17 +204,6 @@ class AuthRepositoryImpl implements AuthRepository {
       throw Exception('No active session found.');
     }
 
-    if (token == 'mock_google_session') {
-      return const UserEntity(
-        id: 'mock-google-user',
-        email: 'google.user@basta.app',
-        name: 'Google User',
-        role: 'CUSTOMER',
-        status: 'ACTIVE',
-        token: 'mock_google_session',
-      );
-    }
-
     try {
       final user = await _remoteDataSource.getCurrentUser();
       final cachedUser = await _localDataSource.getUser();

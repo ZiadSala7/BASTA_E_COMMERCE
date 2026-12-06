@@ -1,4 +1,3 @@
-import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,14 +29,14 @@ class IonbitECommerce extends StatelessWidget {
       themeMode: themeState.mode,
       theme: AppTheme.light(languageState.locale),
       darkTheme: AppTheme.dark(languageState.locale),
-      locale: DevicePreview.locale(context) ?? languageState.locale,
+      locale: languageState.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => AppBottomNavigationShell(
         router: _appRouter.router,
         cartBadgeController: _cartBadgeController,
         routeObserver: _appRouter.routeObserver,
-        child: DevicePreview.appBuilder(context, child),
+        child: child ?? const SizedBox.shrink(),
       ),
       routerConfig: _appRouter.router,
     );
