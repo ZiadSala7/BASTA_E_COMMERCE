@@ -4,6 +4,9 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   static const int _pageLimit = 10;
   static const Duration _searchDebounce = Duration(milliseconds: 400);
 
+  /// Load the next page when less than this much is left below the view.
+  static const double _loadMoreThreshold = 320;
+
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -78,6 +81,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
         _hasMore = _addNewProducts(products) > 0;
         _isLoadingInitial = false;
       });
+      _fillViewportAfterFrame();
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
 
@@ -107,14 +111,56 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
         _hasMore = _addNewProducts(products) > 0;
         _isLoadingMore = false;
       });
+      _fillViewportAfterFrame();
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
 
+      final message = _cleanError(error);
       setState(() {
-        _errorMessage = _cleanError(error);
+        _errorMessage = message;
         _isLoadingMore = false;
       });
+      _showNextPageError(message);
     }
+  }
+
+  /// The grid only asks for more on scroll, so when the loaded (and locally
+  /// filtered) products don't fill the screen nothing would ever load the
+  /// next page. After the frame is laid out, load it if there is no room
+  /// left to scroll. Each load ends by calling this again, which stops on
+  /// the last page, while a load is running, or after an error.
+  void _fillViewportAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_isLoadingInitial || _isLoadingMore || !_hasMore) return;
+      if (_errorMessage != null) return;
+
+      // No grid on screen (every loaded product is filtered out) counts as
+      // an unfilled screen.
+      if (_scrollController.hasClients) {
+        final position = _scrollController.position;
+        if (!position.hasContentDimensions) return;
+        if (position.extentAfter >= _loadMoreThreshold) return;
+      }
+      _loadNextPage();
+    });
+  }
+
+  void _showNextPageError(String message) {
+    if (_products.isEmpty) return; // The empty state shows it with a retry.
+
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: l10n.pick(ar: 'حاول مرة أخرى', en: 'Try Again'),
+            onPressed: _loadNextPage,
+          ),
+        ),
+      );
   }
 
   Future<List<HomeProductEntity>> _fetchPage(int page) {
@@ -155,7 +201,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
     if (!_scrollController.hasClients) return;
 
     final position = _scrollController.position;
-    if (position.extentAfter < 320) {
+    if (position.extentAfter < _loadMoreThreshold) {
       _loadNextPage();
     }
   }
@@ -228,6 +274,10 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
     final filteredProducts = _filteredProducts();
 
     if (filteredProducts.isEmpty) {
+      // Later pages may still hold matches for the local filters.
+      if (_isLoadingMore) {
+        return const Center(child: CircularProgressIndicator());
+      }
       return EmptyState(
         icon: Icons.search_off_rounded,
         title: l10n.pick(ar: 'لا توجد منتجات', en: 'No products found'),
@@ -374,8 +424,22 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
     return '$discount%';
   }
 
+  /// Data sources already throw `Exception(apiErrorMessage(...))`, so only
+  /// the "Exception: " prefix is dropped. Anything else (a raw Dio error, a
+  /// parse or type error) never reaches the screen as text.
   String _cleanError(Object error) {
-    return error.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+    if (error is DioException) return apiErrorMessage(error);
+
+    final text = error.toString();
+    const prefix = 'Exception: ';
+    if (error is Exception && text.startsWith(prefix)) {
+      final message = text.substring(prefix.length).trim();
+      if (message.isNotEmpty) return message;
+    }
+    return AppLocalizations.of(context)!.pick(
+      ar: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
+      en: 'Something went wrong. Please try again.',
+    );
   }
 
   Future<void> _addProductToCart(HomeProductEntity product) async {
@@ -439,6 +503,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
             _sortBy = sortBy;
             _showOnlySales = showOnlySales;
           });
+          _fillViewportAfterFrame();
           Navigator.pop(context);
         },
       ),
@@ -456,6 +521,10 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       _maxPrice = 10000;
       _showOnlySales = false;
     });
-    if (hadSearch) _loadFirstPage();
+    if (hadSearch) {
+      _loadFirstPage();
+    } else {
+      _fillViewportAfterFrame();
+    }
   }
 }
