@@ -1,5 +1,5 @@
 import '../../../../core/utils/discount_helper.dart';
-import '../../../../core/api/api_keys.dart';
+import '../../../../core/utils/media_url.dart';
 import '../../domain/entities/product_entity.dart';
 
 class ProductVariantModel extends ProductVariantEntity {
@@ -103,24 +103,10 @@ class ProductImageModel extends ProductImageItem {
       id: (json['id'] ?? json['_id'] ?? '').toString(),
       productId:
           json['productId']?.toString() ?? json['product_id']?.toString(),
-      imageUrl: _absoluteUrl((rawUrl ?? '').toString()),
+      imageUrl: resolveMediaUrl(rawUrl) ?? '',
       orderIndex:
           (json['orderIndex'] ?? json['order_index'] as num?)?.toInt() ?? 0,
     );
-  }
-
-  static String _absoluteUrl(String url) {
-    final cleanUrl = url.trim();
-    if (cleanUrl.isEmpty) return '';
-    if (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')) {
-      return cleanUrl;
-    }
-
-    final baseUrl = ApiKeys.baseUrl.endsWith('/')
-        ? ApiKeys.baseUrl.substring(0, ApiKeys.baseUrl.length - 1)
-        : ApiKeys.baseUrl;
-    final path = cleanUrl.startsWith('/') ? cleanUrl : '/$cleanUrl';
-    return '$baseUrl$path';
   }
 }
 
@@ -191,7 +177,7 @@ class ProductModel extends ProductEntity {
             stringImages.add(model.imageUrl);
           }
         } else if (img is String && img.trim().isNotEmpty) {
-          final absoluteUrl = ProductImageModel._absoluteUrl(img);
+          final absoluteUrl = resolveMediaUrl(img) ?? '';
           imagesModelList.add(
             ProductImageModel(
               id: 'img-$i',
@@ -321,7 +307,7 @@ class ProductModel extends ProductEntity {
     final directUrl = (json['image_url'] ?? json['imageUrl'] ?? json['image'])
         ?.toString();
     if (directUrl != null && directUrl.trim().isNotEmpty) {
-      return ProductImageModel._absoluteUrl(directUrl);
+      return resolveMediaUrl(directUrl) ?? '';
     }
 
     if (imagesList.isNotEmpty) {

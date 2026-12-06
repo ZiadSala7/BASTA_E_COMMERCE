@@ -92,31 +92,20 @@ class HomeFeaturedProduct {
   }
 
   static String _imageUrlFromJson(Map<String, dynamic> json) {
-    final directUrl = (json['image_url'] ?? json['imageUrl'])?.toString();
-    if (directUrl != null && directUrl.isNotEmpty) {
-      return _absoluteUrl(directUrl);
-    }
+    final directUrl = resolveMediaUrl(
+      json['image_url'] ?? json['imageUrl'],
+      trim: false,
+    );
+    if (directUrl != null) return directUrl;
 
     final images = json['images'];
     if (images is List && images.isNotEmpty) {
       final firstImage = images.whereType<Map>().firstOrNull;
-      final imageUrl = firstImage?['imageUrl']?.toString();
-      if (imageUrl != null && imageUrl.isNotEmpty) {
-        return _absoluteUrl(imageUrl);
-      }
+      final imageUrl = resolveMediaUrl(firstImage?['imageUrl'], trim: false);
+      if (imageUrl != null) return imageUrl;
     }
 
     return '';
-  }
-
-  static String _absoluteUrl(String url) {
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-
-    final baseUrl = ApiKeys.baseUrl.endsWith('/')
-        ? ApiKeys.baseUrl.substring(0, ApiKeys.baseUrl.length - 1)
-        : ApiKeys.baseUrl;
-    final path = url.startsWith('/') ? url : '/$url';
-    return '$baseUrl$path';
   }
 
   static String? _discountLabel(double? price, double? compareAtPrice) {
