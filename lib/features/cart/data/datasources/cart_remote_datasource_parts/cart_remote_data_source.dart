@@ -14,5 +14,6 @@ abstract class CartRemoteDataSource {
   });
   Future<void> removeItem(String variantId);
   Future<CartCouponModel> applyCoupon(String code);
+  Future<void> removeCoupon();
   Future<void> clearCart();
 }

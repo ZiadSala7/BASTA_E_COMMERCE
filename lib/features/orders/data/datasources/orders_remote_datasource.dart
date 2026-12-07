@@ -14,6 +14,8 @@ abstract class OrdersRemoteDataSource {
 
   Future<List<int>?> downloadOrderInvoice(String orderId);
 
+  Future<OrderModel> cancelOrder(String orderId);
+
   Future<CheckoutResultModel> checkout({
     required Map<String, dynamic> address,
     required String paymentMethod,
@@ -49,6 +51,10 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
   @override
   Future<List<int>?> downloadOrderInvoice(String orderId) =>
       _orders.downloadOrderInvoice(orderId);
+
+  @override
+  Future<OrderModel> cancelOrder(String orderId) =>
+      _orders.cancelOrder(orderId);
 
   @override
   Future<CheckoutResultModel> checkout({

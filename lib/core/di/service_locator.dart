@@ -8,7 +8,9 @@ import '../cache/cache_helper.dart';
 import '../storage/secure_storage_service.dart';
 import '../utils/app_router.dart';
 import '../../features/account/data/datasources/account_remote_datasource.dart';
+import '../../features/account/data/datasources/saved_addresses_remote_datasource.dart';
 import '../../features/account/data/repositories/account_repository_impl.dart';
+import '../../features/account/data/repositories/saved_addresses_repository.dart';
 import '../../features/account/domain/repositories/account_repository.dart';
 import '../../features/account/domain/usecases/get_account_stats_usecase.dart';
 import '../../features/account/presentation/cubits/account_cubit.dart';
@@ -426,6 +428,14 @@ void setupServiceLocator() {
   if (!getIt.isRegistered<AccountRepository>()) {
     getIt.registerLazySingleton<AccountRepository>(
       () => AccountRepositoryImpl(remoteDataSource: getIt()),
+    );
+  }
+
+  if (!getIt.isRegistered<SavedAddressesRepository>()) {
+    getIt.registerLazySingleton<SavedAddressesRepository>(
+      () => SavedAddressesRepository(
+        remoteDataSource: SavedAddressesRemoteDataSource(dioConsumer: getIt()),
+      ),
     );
   }
 

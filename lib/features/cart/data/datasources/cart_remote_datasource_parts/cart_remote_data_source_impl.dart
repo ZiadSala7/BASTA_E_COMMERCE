@@ -137,6 +137,18 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
   }
 
   @override
+  Future<void> removeCoupon() async {
+    try {
+      await _dioConsumer.delete(Endpoints.removeCoupon);
+    } on DioException catch (error, stackTrace) {
+      log('Remove coupon request failed', error: error, stackTrace: stackTrace);
+      throw Exception(
+        _messageFromDio(error, fallback: 'Could not remove coupon.'),
+      );
+    }
+  }
+
+  @override
   Future<void> clearCart() async {
     try {
       await _dioConsumer.delete(Endpoints.cart);

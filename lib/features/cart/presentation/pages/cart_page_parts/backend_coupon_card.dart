@@ -7,6 +7,8 @@ class _BackendCouponCard extends StatelessWidget {
     required this.isLoading,
     required this.onApply,
     this.appliedCode,
+    this.onRemove,
+    this.notice,
   });
 
   final TextEditingController controller;
@@ -16,6 +18,12 @@ class _BackendCouponCard extends StatelessWidget {
 
   /// Coupon currently in effect on the cart (applied here or on the server).
   final String? appliedCode;
+
+  /// Removes [appliedCode] from the cart.
+  final VoidCallback? onRemove;
+
+  /// Why the coupon saved on the cart no longer applies.
+  final String? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +139,44 @@ class _BackendCouponCard extends StatelessWidget {
                       color: AppColors.accentGreen,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (onRemove != null)
+                  IconButton(
+                    key: const ValueKey('remove-coupon'),
+                    onPressed: isLoading ? null : onRemove,
+                    tooltip: l10n.pick(
+                      ar: 'إزالة الكوبون',
+                      en: 'Remove coupon',
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+              ],
+            ),
+          ],
+          if (code == null && notice != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: Color(0xFFF59E0B),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.pick(
+                      ar: 'لم يعد الكوبون المحفوظ صالحاً: $notice',
+                      en: 'The saved coupon no longer applies: $notice',
+                    ),
+                    style: GoogleFonts.cairo(
+                      color: const Color(0xFFB45309),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

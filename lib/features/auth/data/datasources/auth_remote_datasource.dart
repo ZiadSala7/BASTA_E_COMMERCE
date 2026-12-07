@@ -8,6 +8,7 @@ import '../../../../core/api/dio_consumer.dart';
 import '../../../../core/api/endpoints.dart';
 import '../models/auth_message_response.dart';
 import '../models/change_password_request.dart';
+import '../models/change_password_response.dart';
 import '../models/forgot_password_request.dart';
 import '../models/login_request.dart';
 import '../models/login_response.dart';

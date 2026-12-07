@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/api/api_error.dart';
+
 import '../../domain/entities/user_entity.dart';
 import '../../domain/usecases/change_password_usecase.dart';
 import '../../domain/usecases/confirm_email_usecase.dart';
@@ -136,12 +138,15 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> confirmEmail(String token) async {
+  Future<void> confirmEmail({
+    required String email,
+    required String token,
+  }) async {
     emit(AuthLoading());
     try {
-      final message = await _confirmEmailUseCase(token: token);
+      final message = await _confirmEmailUseCase(email: email, token: token);
       if (isClosed) return;
-      emit(AuthEmailConfirmed(message));
+      emit(AuthEmailConfirmed(localizedServerMessage(message)));
     } catch (e) {
       if (isClosed) return;
       emit(AuthError(_mapErrorMessage(e)));
@@ -151,9 +156,11 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> resendConfirmation(String email) async {
     emit(AuthLoading());
     try {
+      // Always 200, whether or not the email is registered: the message is
+      // deliberately vague and is not proof that the account exists.
       final message = await _resendConfirmationUseCase(email: email);
       if (isClosed) return;
-      emit(AuthConfirmationCodeSent(message));
+      emit(AuthConfirmationCodeSent(localizedServerMessage(message)));
     } catch (e) {
       if (isClosed) return;
       emit(AuthError(_mapErrorMessage(e)));
@@ -163,24 +170,30 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> forgotPassword(String email) async {
     emit(AuthLoading());
     try {
+      // Always 200, whether or not the email is registered.
       final message = await _forgotPasswordUseCase(email: email);
       if (isClosed) return;
-      emit(AuthPasswordResetEmailSent(message));
+      emit(AuthPasswordResetEmailSent(localizedServerMessage(message)));
     } catch (e) {
       if (isClosed) return;
       emit(AuthError(_mapErrorMessage(e)));
     }
   }
 
-  Future<void> resetPassword(String token, String newPassword) async {
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
     emit(AuthLoading());
     try {
       final message = await _resetPasswordUseCase(
+        email: email,
         token: token,
         newPassword: newPassword,
       );
       if (isClosed) return;
-      emit(AuthPasswordReset(message));
+      emit(AuthPasswordReset(localizedServerMessage(message)));
     } catch (e) {
       if (isClosed) return;
       emit(AuthError(_mapErrorMessage(e)));
@@ -195,7 +208,7 @@ class AuthCubit extends Cubit<AuthState> {
         newPassword: newPassword,
       );
       if (isClosed) return;
-      emit(AuthPasswordChanged(message));
+      emit(AuthPasswordChanged(localizedServerMessage(message)));
     } catch (e) {
       if (isClosed) return;
       emit(AuthError(_mapErrorMessage(e)));
@@ -206,6 +219,7 @@ class AuthCubit extends Cubit<AuthState> {
     String? name,
     String? phone,
     String? email,
+    String? currentPassword,
   }) async {
     emit(AuthLoading());
     try {
@@ -213,6 +227,7 @@ class AuthCubit extends Cubit<AuthState> {
         name: name,
         phone: phone,
         email: email,
+        currentPassword: currentPassword,
       );
       if (isClosed) return;
       if (user.emailVerificationRequired) {
@@ -258,15 +273,22 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? currentPassword}) async {
     emit(AuthLoading());
     try {
-      await _deleteAccountUseCase();
+      await _deleteAccountUseCase(currentPassword: currentPassword);
       if (isClosed) return;
       emit(const AuthUnauthenticated(message: 'ACCOUNT_DELETED'));
     } catch (e) {
       if (isClosed) return;
+      // Refused (wrong password, open orders...): the account still exists,
+      // so show the error and then the signed-in profile again.
       emit(AuthError(_mapErrorMessage(e)));
+      try {
+        final user = await _getCurrentUserUseCase();
+        if (isClosed) return;
+        emit(AuthAuthenticated(user));
+      } catch (_) {}
     }
   }
 

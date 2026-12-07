@@ -39,6 +39,7 @@ class Endpoints {
   static const String cartItems = '$cart/items';
   static String cartItem(String variantId) => '$cartItems/$variantId';
   static const String applyCoupon = '$cart/apply-coupon';
+  static const String removeCoupon = '$cart/coupon';
 
   // User Coupons & Rewards
   static const String coupons = 'api/coupons';
@@ -55,12 +56,19 @@ class Endpoints {
   static String orderDetails(String orderId) => '$orders/$orderId';
   static String orderStatus(String orderId) => '$orders/$orderId/status';
   static String orderInvoice(String orderId) => '$orders/$orderId/invoice';
+
+  /// Customer cancels their own order (only before it ships).
+  static String cancelOrder(String orderId) => '$orders/$orderId/cancel';
   static const String vendorOrders = '$orders/vendor';
 
   // Online Card Payments (MPGS)
   static const String payments = 'api/payments';
   static String verifyPayment(String orderId) => '$payments/verify/$orderId';
   static String cancelPayment(String orderId) => '$payments/cancel/$orderId';
+
+  // Saved delivery addresses
+  static const String addresses = 'api/addresses';
+  static String address(String addressId) => '$addresses/$addressId';
 
   // Notifications
   static const String notifications = 'api/notifications';

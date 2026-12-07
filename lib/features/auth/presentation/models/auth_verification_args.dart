@@ -23,10 +23,12 @@ class AuthVerificationArgs {
       password = null,
       phone = null;
 
-  const AuthVerificationArgs.passwordReset({required this.destination})
+  /// [destination] is the email the reset code was sent to.
+  const AuthVerificationArgs.passwordReset({required String destination})
     : flow = AuthVerificationFlow.passwordReset,
+      destination = destination,
       name = null,
-      email = null,
+      email = destination,
       password = null,
       phone = null;
 }
@@ -34,5 +36,8 @@ class AuthVerificationArgs {
 class AuthPasswordResetArgs {
   final String token;
 
-  const AuthPasswordResetArgs({required this.token});
+  /// The account the code was sent to; the server needs it with the code.
+  final String email;
+
+  const AuthPasswordResetArgs({this.token = '', this.email = ''});
 }

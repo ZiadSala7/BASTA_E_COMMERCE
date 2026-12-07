@@ -6,8 +6,18 @@ import '../../../../l10n/app_localizations.dart';
 
 enum OrdersStatusFilter { all, pending, delivering, delivered }
 
+/// CANCELLED (by the customer, the store or an expired card payment) and
+/// FAILED orders.
+bool isCancelledOrderStatus(String status) {
+  final value = _normalized(status);
+  return value.contains('cancel') || value == 'failed';
+}
+
+/// Tab an order is listed under. Cancelled orders have no tab of their
+/// own: they are listed under "All" only.
 OrdersStatusFilter orderStatusFilter(String status) {
   final value = _normalized(status);
+  if (isCancelledOrderStatus(status)) return OrdersStatusFilter.all;
   if (value.contains('delivered') ||
       value.contains('completed') ||
       value.contains('complete')) {
@@ -25,6 +35,9 @@ OrdersStatusFilter orderStatusFilter(String status) {
 }
 
 String orderStatusLabel(AppLocalizations l10n, String status) {
+  if (isCancelledOrderStatus(status)) {
+    return l10n.pick(ar: 'ملغى', en: 'Cancelled');
+  }
   return switch (orderStatusFilter(status)) {
     OrdersStatusFilter.delivered => l10n.delivered,
     OrdersStatusFilter.delivering => l10n.delivering,
@@ -35,6 +48,9 @@ String orderStatusLabel(AppLocalizations l10n, String status) {
 
 Color orderStatusColor(BuildContext context, String status) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
+  if (isCancelledOrderStatus(status)) {
+    return isDark ? Colors.red.shade300 : Colors.red.shade700;
+  }
 
   return switch (orderStatusFilter(status)) {
     OrdersStatusFilter.delivered => AppColors.primaryFor(context),

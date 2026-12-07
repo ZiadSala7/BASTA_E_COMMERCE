@@ -33,6 +33,10 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
   OrderEntity? _order;
   bool _isLoading = true;
   String? _errorMessage;
+  bool _isCancelling = false;
+
+  /// The order changed here (cancelled): the orders list should reload.
+  bool _changed = false;
 
   @override
   void initState() {
@@ -71,6 +75,78 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     }
   }
 
+  Future<void> _cancelOrder(OrderEntity order) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (_isCancelling) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.pick(ar: 'إلغاء الطلب', en: 'Cancel order')),
+        content: Text(
+          l10n.pick(
+            ar: 'هل تريد إلغاء هذا الطلب؟ لا يمكن التراجع عن الإلغاء.',
+            en: 'Do you want to cancel this order? This cannot be undone.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.pick(ar: 'تراجع', en: 'Keep order')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              foregroundColor: Colors.white,
+            ),
+            child: Text(l10n.pick(ar: 'نعم، ألغِ الطلب', en: 'Yes, cancel')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isCancelling = true);
+    try {
+      final cancelled = await _ordersRepository.cancelOrder(order.id);
+      if (!mounted) return;
+      setState(() {
+        _order = order.copyWith(
+          status: cancelled.status.trim().isEmpty
+              ? 'CANCELLED'
+              : cancelled.status,
+          paymentStatus: cancelled.paymentStatus.trim().isEmpty
+              ? null
+              : cancelled.paymentStatus,
+        );
+        _changed = true;
+      });
+      _showSnackBar(
+        l10n.pick(ar: 'تم إلغاء الطلب.', en: 'Your order was cancelled.'),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      _showSnackBar(error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _isCancelling = false);
+    }
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _close() {
+    if (_changed && context.canPop()) {
+      context.pop(true);
+      return;
+    }
+    AppNavigation.popOrGo(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -78,74 +154,80 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     final _ = theme.colorScheme;
     final order = _order;
 
-    return Directionality(
-      textDirection: l10n.isArabic ? TextDirection.rtl : TextDirection.ltr,
-      child: Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        appBar: CustomAppBar(
-          title: l10n.pick(ar: 'تفاصيل الطلب', en: 'Order Details'),
-          centerTitle: true,
-          showSearch: false,
-          leading: IconButton(
-            onPressed: () => AppNavigation.popOrGo(context),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+    return PopScope(
+      canPop: !_changed,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: Directionality(
+        textDirection: l10n.isArabic ? TextDirection.rtl : TextDirection.ltr,
+        child: Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          appBar: CustomAppBar(
+            title: l10n.pick(ar: 'تفاصيل الطلب', en: 'Order Details'),
+            centerTitle: true,
+            showSearch: false,
+            leading: IconButton(
+              onPressed: _close,
+              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            ),
           ),
-        ),
-        body: _isLoading && order == null
-            ? const Center(child: CircularProgressIndicator())
-            : _errorMessage != null && order == null
-            ? EmptyState(
-                icon: Icons.error_outline_rounded,
-                title: l10n.pick(
-                  ar: 'تعذر تحميل تفاصيل الطلب',
-                  en: 'Failed to load order details',
-                ),
-                message: _errorMessage,
-                actionLabel: l10n.tryAgain,
-                onActionTap: _fetchOrderDetails,
-              )
-            : RefreshIndicator(
-                onRefresh: _fetchOrderDetails,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
-                  children: [
-                    if (order != null) ...[
-                      // ── 1. Hero Order ID & Status Header Card ──────────
-                      _buildHeaderCard(context, order, l10n),
+          body: _isLoading && order == null
+              ? const Center(child: CircularProgressIndicator())
+              : _errorMessage != null && order == null
+              ? EmptyState(
+                  icon: Icons.error_outline_rounded,
+                  title: l10n.pick(
+                    ar: 'تعذر تحميل تفاصيل الطلب',
+                    en: 'Failed to load order details',
+                  ),
+                  message: _errorMessage,
+                  actionLabel: l10n.tryAgain,
+                  onActionTap: _fetchOrderDetails,
+                )
+              : RefreshIndicator(
+                  onRefresh: _fetchOrderDetails,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+                    children: [
+                      if (order != null) ...[
+                        // ── 1. Hero Order ID & Status Header Card ──────────
+                        _buildHeaderCard(context, order, l10n),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // ── 2. Order Tracking Timeline Stepper ─────────────
-                      _buildTrackingStepper(context, order, l10n),
+                        // ── 2. Order Tracking Timeline Stepper ─────────────
+                        _buildTrackingStepper(context, order, l10n),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // ── 3. Ordered Products & Items Card ───────────────
-                      _buildItemsCard(context, order, l10n),
+                        // ── 3. Ordered Products & Items Card ───────────────
+                        _buildItemsCard(context, order, l10n),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // ── 4. Delivery & Shipping Address Card ────────────
-                      _buildShippingAddressCard(context, order, l10n),
+                        // ── 4. Delivery & Shipping Address Card ────────────
+                        _buildShippingAddressCard(context, order, l10n),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // ── 5. Payment Details Card ────────────────────────
-                      _buildPaymentInfoCard(context, order, l10n),
+                        // ── 5. Payment Details Card ────────────────────────
+                        _buildPaymentInfoCard(context, order, l10n),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // ── 6. Price Breakdown & Totals Card ───────────────
-                      _buildPriceSummaryCard(context, order, l10n),
+                        // ── 6. Price Breakdown & Totals Card ───────────────
+                        _buildPriceSummaryCard(context, order, l10n),
 
-                      const SizedBox(height: 24),
+                        const SizedBox(height: 24),
 
-                      // ── 7. Action Buttons ──────────────────────────────
-                      _buildActionButtons(context, order, l10n),
+                        // ── 7. Action Buttons ──────────────────────────────
+                        _buildActionButtons(context, order, l10n),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -299,7 +381,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     final colorScheme = Theme.of(context).colorScheme;
     final primary = AppColors.primaryFor(context);
     final status = order.status.toUpperCase();
-    final isCancelled = status == 'CANCELLED' || status == 'FAILED';
+    final isCancelled = isCancelledOrderStatus(status);
 
     final steps = [
       {
@@ -327,7 +409,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     int currentStepIndex = 0;
     if (status == 'CONFIRMED' || status == 'PROCESSING') {
       currentStepIndex = 1;
-    } else if (status == 'SHIPPED' || status == 'OUT_FOR_DELIVERY') {
+    } else if (status == 'SHIPPED' ||
+        status == 'PARTIALLY_SHIPPED' ||
+        status == 'OUT_FOR_DELIVERY') {
       currentStepIndex = 2;
     } else if (status == 'DELIVERED' || status == 'COMPLETED') {
       currentStepIndex = 3;
@@ -994,8 +1078,42 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     OrderEntity order,
     AppLocalizations l10n,
   ) {
+    final cancelColor = Theme.of(context).brightness == Brightness.dark
+        ? Colors.red.shade300
+        : Colors.red.shade700;
+
     return Column(
       children: [
+        if (order.canBeCancelledByCustomer) ...[
+          OutlinedButton.icon(
+            key: const ValueKey('cancel-order'),
+            onPressed: _isCancelling ? null : () => _cancelOrder(order),
+            icon: _isCancelling
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: cancelColor,
+                    ),
+                  )
+                : const Icon(Icons.cancel_outlined, size: 18),
+            label: Text(l10n.pick(ar: 'إلغاء الطلب', en: 'Cancel order')),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: cancelColor,
+              minimumSize: const Size.fromHeight(50),
+              side: BorderSide(color: cancelColor),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              textStyle: GoogleFonts.cairo(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         ElevatedButton.icon(
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(

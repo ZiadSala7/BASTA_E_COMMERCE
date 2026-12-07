@@ -10,7 +10,13 @@ class UpdateProfileUseCase {
     String? name,
     String? phone,
     String? email,
+    String? currentPassword,
   }) {
-    return _repository.updateProfile(name: name, phone: phone, email: email);
+    return _repository.updateProfile(
+      name: name,
+      phone: phone,
+      email: email,
+      currentPassword: currentPassword,
+    );
   }
 }

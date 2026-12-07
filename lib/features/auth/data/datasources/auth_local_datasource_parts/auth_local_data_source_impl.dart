@@ -109,6 +109,24 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   }
 
   @override
+  Future<void> replaceToken(String token) async {
+    var persisted = false;
+    try {
+      final stored = await _secureStorageService.readString(_jwtTokenKey);
+      persisted = stored != null && stored.isNotEmpty;
+    } catch (_) {}
+    await saveToken(token, persist: persisted);
+
+    final user = await getUser();
+    if (user != null) {
+      await saveUser(
+        UserModel.fromEntity(user.copyWith(token: token)),
+        persist: persisted,
+      );
+    }
+  }
+
+  @override
   Future<void> clearUser() async {
     _inMemoryUser = null;
     try {

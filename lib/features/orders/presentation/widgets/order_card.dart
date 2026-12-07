@@ -12,9 +12,12 @@ import 'order_card_header.dart';
 import 'order_total_summary.dart';
 
 class OrderCard extends StatelessWidget {
-  const OrderCard({required this.order, super.key});
+  const OrderCard({required this.order, this.onChanged, super.key});
 
   final OrderEntity order;
+
+  /// Called when the order was changed on its details page (cancelled).
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +48,12 @@ class OrderCard extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
-          onTap: () {
-            context.push(AppRoutes.orderDetails, extra: order);
+          onTap: () async {
+            final changed = await context.push<bool>(
+              AppRoutes.orderDetails,
+              extra: order,
+            );
+            if (changed == true) onChanged?.call();
           },
           borderRadius: BorderRadius.circular(18),
           child: Padding(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubits/auth_cubit.dart';
+import '../models/auth_verification_args.dart';
 import '../utils/auth_validators.dart';
 import '../widgets/auth_page_heading.dart';
 import '../widgets/auth_page_scaffold.dart';
@@ -46,7 +47,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(state.message)));
-          context.push(AppRoutes.resetPassword);
+          context.push(
+            AppRoutes.resetPassword,
+            extra: AuthPasswordResetArgs(email: _emailController.text.trim()),
+          );
         }
 
         if (state is AuthError) {

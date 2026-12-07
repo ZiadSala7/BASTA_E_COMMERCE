@@ -17,17 +17,22 @@ abstract class AuthRepository {
     String? couponCode,
     String? referralCode,
   });
-  Future<String> confirmEmail(String token);
+  Future<String> confirmEmail({required String email, required String token});
   Future<String> resendConfirmation(String email);
   Future<String> forgotPassword(String email);
-  Future<String> resetPassword(String token, String newPassword);
+  Future<String> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  });
   Future<String> changePassword(String oldPassword, String newPassword);
   Future<ProfileUpdateResult> updateProfile({
     String? name,
     String? phone,
     String? email,
+    String? currentPassword,
   });
   Future<UserEntity> getCurrentUser();
   Future<void> logout();
-  Future<void> deleteAccount();
+  Future<void> deleteAccount({String? currentPassword});
 }

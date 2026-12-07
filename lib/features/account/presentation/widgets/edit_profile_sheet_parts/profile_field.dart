@@ -8,6 +8,8 @@ class _ProfileField extends StatelessWidget {
   final TextInputAction textInputAction;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onFieldSubmitted;
+  final String? helperText;
+  final bool obscureText;
 
   const _ProfileField({
     required this.controller,
@@ -17,6 +19,8 @@ class _ProfileField extends StatelessWidget {
     this.textInputAction = TextInputAction.next,
     this.validator,
     this.onFieldSubmitted,
+    this.helperText,
+    this.obscureText = false,
   });
 
   @override
@@ -29,8 +33,11 @@ class _ProfileField extends StatelessWidget {
       textInputAction: textInputAction,
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
+      obscureText: obscureText,
       decoration: InputDecoration(
         labelText: label,
+        helperText: helperText,
+        helperMaxLines: 3,
         prefixIcon: Icon(icon),
         filled: true,
         fillColor: colorScheme.surface,

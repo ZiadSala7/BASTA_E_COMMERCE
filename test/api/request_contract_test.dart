@@ -68,22 +68,30 @@ void main() {
       });
     });
 
-    test('password flows use token/newPassword and oldPassword', () async {
-      await auth.resetPassword(
-        const ResetPasswordRequest(token: '123456', newPassword: 'n'),
-      );
-      expect(bodyOf('api/users/reset-password'), {
-        'token': '123456',
-        'newPassword': 'n',
-      });
-      await auth.changePassword(
-        const ChangePasswordRequest(oldPassword: 'o', newPassword: 'n'),
-      );
-      expect(bodyOf('api/users/change-password'), {
-        'oldPassword': 'o',
-        'newPassword': 'n',
-      });
-    });
+    test(
+      'password flows use email/token/newPassword and oldPassword',
+      () async {
+        await auth.resetPassword(
+          const ResetPasswordRequest(
+            email: ' a@b.co ',
+            token: '123456',
+            newPassword: 'n',
+          ),
+        );
+        expect(bodyOf('api/users/reset-password'), {
+          'email': 'a@b.co',
+          'token': '123456',
+          'newPassword': 'n',
+        });
+        await auth.changePassword(
+          const ChangePasswordRequest(oldPassword: 'o', newPassword: 'n'),
+        );
+        expect(bodyOf('api/users/change-password'), {
+          'oldPassword': 'o',
+          'newPassword': 'n',
+        });
+      },
+    );
 
     test('delete account is DELETE /users/me and surfaces failures', () async {
       api.handler = (_) => FakeReply.json(404, {'message': 'nope'});

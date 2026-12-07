@@ -47,12 +47,18 @@ class _VerificationPageState extends State<VerificationPage> {
     if (widget.arguments.flow == AuthVerificationFlow.passwordReset) {
       context.push(
         AppRoutes.resetPassword,
-        extra: AuthPasswordResetArgs(token: _code),
+        extra: AuthPasswordResetArgs(
+          token: _code,
+          email: widget.arguments.email ?? '',
+        ),
       );
       return;
     }
 
-    context.read<AuthCubit>().confirmEmail(_code);
+    context.read<AuthCubit>().confirmEmail(
+      email: widget.arguments.email ?? widget.arguments.destination,
+      token: _code,
+    );
   }
 
   void _resendCode() {

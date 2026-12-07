@@ -5,6 +5,11 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late final TextEditingController _emailController;
+  final _currentPasswordController = TextEditingController();
+
+  /// The server asks for the current password before moving the account to
+  /// another email, so the field shows only while the email is changed.
+  bool _emailChanged = false;
 
   String get _initialName => widget.user?.name.trim() ?? '';
   String get _initialPhone => widget.user?.phone?.trim() ?? '';
@@ -15,7 +20,15 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     super.initState();
     _nameController = TextEditingController(text: _initialName);
     _phoneController = TextEditingController(text: _initialPhone);
-    _emailController = TextEditingController(text: _initialEmail);
+    _emailController = TextEditingController(text: _initialEmail)
+      ..addListener(_onEmailChanged);
+  }
+
+  void _onEmailChanged() {
+    final changed =
+        _emailController.text.trim().toLowerCase() !=
+        _initialEmail.toLowerCase();
+    if (changed != _emailChanged) setState(() => _emailChanged = changed);
   }
 
   @override
@@ -23,6 +36,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
+    _currentPasswordController.dispose();
     super.dispose();
   }
 
@@ -54,6 +68,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       name: name,
       phone: phone,
       email: email,
+      currentPassword: email == null ? null : _currentPasswordController.text,
     );
   }
 
@@ -186,6 +201,26 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                         if (!isLoading) _submit();
                       },
                     ),
+                    if (_emailChanged) ...[
+                      const SizedBox(height: 12),
+                      _ProfileField(
+                        controller: _currentPasswordController,
+                        label: l10n.pick(
+                          ar: 'كلمة المرور الحالية',
+                          en: 'Current password',
+                        ),
+                        helperText: l10n.pick(
+                          ar: 'مطلوبة لتغيير البريد. اتركها فارغة إذا كنت تدخل بحساب Google فقط.',
+                          en: 'Needed to change your email. Leave empty if you only sign in with Google.',
+                        ),
+                        icon: Icons.lock_outline,
+                        obscureText: true,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) {
+                          if (!isLoading) _submit();
+                        },
+                      ),
+                    ],
                     const SizedBox(height: 18),
                     FilledButton.icon(
                       onPressed: isLoading ? null : _submit,

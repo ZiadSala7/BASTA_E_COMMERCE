@@ -34,7 +34,7 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
       text: address?.country ?? 'Jordan',
     );
     _phoneController = TextEditingController(text: address?.phone ?? '');
-    _location = address == null
+    _location = address == null || !address.hasLocation
         ? _defaultLocation
         : LatLng(address.latitude, address.longitude);
     _isDefault = address?.isDefault ?? false;

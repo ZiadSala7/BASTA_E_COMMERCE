@@ -3,6 +3,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/extensions/app_localizations_x.dart';
 import '../../../../core/utils/app_navigation.dart';
 import '../../../../core/utils/app_colors.dart';
@@ -11,8 +12,8 @@ import '../../../../core/widgets/common/custom_app_bar.dart';
 import '../../../../core/widgets/location_picker_page.dart';
 import '../../../../core/widgets/status/empty_state.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../data/datasources/saved_addresses_local_datasource.dart';
 import '../../data/models/saved_address_model.dart';
+import '../../data/repositories/saved_addresses_repository.dart';
 
 part 'addresses_page_parts/addresses_page.dart';
 part 'addresses_page_parts/addresses_page_state.dart';

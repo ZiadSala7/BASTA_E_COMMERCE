@@ -61,12 +61,17 @@ void main() {
         phone: '0790000000',
       ),
     ),
-    'POST /users/confirm-email': () => auth.confirmEmail('123456'),
+    'POST /users/confirm-email': () =>
+        auth.confirmEmail(email: 'a@b.co', token: '123456'),
     'POST /users/resend-confirmation': () => auth.resendConfirmation('a@b.co'),
     'POST /users/forgot-password': () =>
         auth.forgotPassword(const ForgotPasswordRequest(email: 'a@b.co')),
     'POST /users/reset-password': () => auth.resetPassword(
-      const ResetPasswordRequest(token: '123456', newPassword: 'secret12'),
+      const ResetPasswordRequest(
+        email: 'a@b.co',
+        token: '123456',
+        newPassword: 'secret12',
+      ),
     ),
     'POST /users/change-password': () => auth.changePassword(
       const ChangePasswordRequest(oldPassword: 'a', newPassword: 'b'),
@@ -74,7 +79,7 @@ void main() {
     'PATCH /users/profile': () =>
         auth.updateProfile(const UpdateProfileRequest(name: 'New')),
     'GET /users/me': auth.getCurrentUser,
-    'DELETE /users/me': auth.deleteAccount,
+    'DELETE /users/me': () => auth.deleteAccount(currentPassword: 'pw'),
     'GET /banners': catalog.getBanners,
     'GET /categories': catalog.getCategories,
     'GET /products': () => catalog.getProducts(),

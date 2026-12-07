@@ -38,7 +38,8 @@ class OrdersList extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             itemCount: orders.length,
-            itemBuilder: (_, index) => OrderCard(order: orders[index]),
+            itemBuilder: (_, index) =>
+                OrderCard(order: orders[index], onChanged: onRefresh),
           ),
         );
       },

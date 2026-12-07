@@ -10,6 +10,10 @@ abstract class OrdersRepository {
 
   Future<List<int>?> downloadOrderInvoice(String orderId);
 
+  /// Cancels the customer's own order before it ships (`POST
+  /// /orders/:id/cancel`). Card payments are cancelled with [cancelPayment].
+  Future<OrderEntity> cancelOrder(String orderId);
+
   Future<CheckoutResultEntity> checkout({
     required Map<String, dynamic> address,
     required String paymentMethod,

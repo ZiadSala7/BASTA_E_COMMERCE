@@ -90,6 +90,33 @@ class OrderEntity {
     this.items = const [],
   });
 
+  /// The customer may cancel until the order ships: the server allows it
+  /// for PLACED and PROCESSING orders only.
+  bool get canBeCancelledByCustomer {
+    final current = status.trim().toUpperCase();
+    return (current == 'PLACED' || current == 'PROCESSING') &&
+        paymentStatus.trim().toUpperCase() != 'FAILED';
+  }
+
+  OrderEntity copyWith({String? status, String? paymentStatus}) {
+    return OrderEntity(
+      id: id,
+      orderNumber: orderNumber,
+      status: status ?? this.status,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      paymentMethod: paymentMethod,
+      total: total,
+      shippingCost: shippingCost,
+      discountAmount: discountAmount,
+      appliedCoupon: appliedCoupon,
+      itemsCount: itemsCount,
+      createdAt: createdAt,
+      estimatedDeliveryAt: estimatedDeliveryAt,
+      shippingAddress: shippingAddress,
+      items: items,
+    );
+  }
+
   /// What to show the customer: the order number, else a short id.
   String get displayNumber {
     final number = orderNumber?.trim() ?? '';

@@ -136,10 +136,12 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
             onSelected: (address) {
               setState(() {
                 _selectedAddressId = address.id;
-                _selectedDeliveryLocation = LatLng(
-                  address.latitude,
-                  address.longitude,
-                );
+                if (address.hasLocation) {
+                  _selectedDeliveryLocation = LatLng(
+                    address.latitude,
+                    address.longitude,
+                  );
+                }
                 if (address.phone.trim().isNotEmpty) {
                   _phoneController.text = address.phone.trim();
                 }
@@ -188,7 +190,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     try {
       final cart = await _cartRepository.getCart();
       final items = cart.items;
-      final addresses = SavedAddressesLocalDataSource.load();
+      final addresses = await sl<SavedAddressesRepository>().loadOrCached();
       final selectedAddressId = _resolveSelectedAddressId(addresses);
       UserEntity? currentUser;
       try {
@@ -207,7 +209,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
           ..addAll(addresses);
         _selectedAddressId = selectedAddressId;
         final selectedAddress = _selectedSavedAddress;
-        if (selectedAddress != null) {
+        if (selectedAddress != null && selectedAddress.hasLocation) {
           _selectedDeliveryLocation = LatLng(
             selectedAddress.latitude,
             selectedAddress.longitude,
@@ -582,14 +584,14 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
     ).push(MaterialPageRoute(builder: (_) => const AddressesPage()));
     if (!mounted) return;
 
-    final addresses = SavedAddressesLocalDataSource.load();
+    final addresses = sl<SavedAddressesRepository>().cached();
     setState(() {
       _savedAddresses
         ..clear()
         ..addAll(addresses);
       _selectedAddressId = _resolveSelectedAddressId(addresses);
       final selectedAddress = _selectedSavedAddress;
-      if (selectedAddress != null) {
+      if (selectedAddress != null && selectedAddress.hasLocation) {
         _selectedDeliveryLocation = LatLng(
           selectedAddress.latitude,
           selectedAddress.longitude,

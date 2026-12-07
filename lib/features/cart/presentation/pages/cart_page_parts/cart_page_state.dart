@@ -13,14 +13,15 @@ class _CartPageState extends State<CartPage> {
   final Set<String> _updatingItemIds = <String>{};
   bool _isLoading = true;
   bool _isApplyingCoupon = false;
-  double _couponDiscount = 0;
   double _liveShippingFee = 0.0;
-  String? _appliedCoupon;
 
-  /// Coupon the server reports on the cart (e.g. applied in an earlier
-  /// session). A coupon applied manually on this page takes precedence.
+  /// Coupon saved on the cart, as `GET /carts` reports it: the server keeps
+  /// it after apply-coupon and checks it again whenever the items change.
   String? _serverCouponCode;
   double _serverCouponDiscount = 0;
+
+  /// Why the saved coupon stopped applying (from `couponError`), if it did.
+  String? _couponNotice;
   String? _errorMessage;
   String? _lastShippingRequestKey;
 
@@ -33,16 +34,13 @@ class _CartPageState extends State<CartPage> {
     _calculateShipping = sl<CalculateShippingUseCase>();
     _favoritesController.addListener(_onFavoritesChanged);
     _favoritesController.refresh();
-    _couponController.addListener(_refreshTotals);
     _cartBadgeController.addListener(_onCartBadgeChanged);
     _loadCart();
   }
 
   @override
   void dispose() {
-    _couponController
-      ..removeListener(_refreshTotals)
-      ..dispose();
+    _couponController.dispose();
     _favoritesController.removeListener(_onFavoritesChanged);
     _cartBadgeController.removeListener(_onCartBadgeChanged);
     super.dispose();
@@ -161,6 +159,8 @@ class _CartPageState extends State<CartPage> {
                           appliedCode: _activeCouponCode,
                           isLoading: _isApplyingCoupon,
                           onApply: _applyCoupon,
+                          onRemove: _removeCoupon,
+                          notice: _couponNotice,
                         ),
                         const SizedBox(height: 12),
                         _DeliveryNote(
@@ -199,17 +199,13 @@ class _CartPageState extends State<CartPage> {
 
   double get _shipping => _items.isEmpty ? 0 : _liveShippingFee;
 
-  bool get _hasManualCoupon => (_appliedCoupon?.trim() ?? '').isNotEmpty;
-
-  /// The coupon in effect: one applied on this page wins over the server's.
+  /// The coupon in effect on the cart.
   String? get _activeCouponCode {
-    final code = _hasManualCoupon ? _appliedCoupon : _serverCouponCode;
-    final trimmed = code?.trim() ?? '';
+    final trimmed = _serverCouponCode?.trim() ?? '';
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  double get _discount =>
-      _hasManualCoupon ? _couponDiscount : _serverCouponDiscount;
+  double get _discount => _activeCouponCode == null ? 0 : _serverCouponDiscount;
 
   /// Replaces the shown items and server coupon with [cart]. Call inside
   /// `setState`.
@@ -223,6 +219,10 @@ class _CartPageState extends State<CartPage> {
     _serverCouponDiscount = cart.appliedCouponCode == null
         ? 0
         : cart.couponDiscount;
+    final couponError = cart.couponError;
+    _couponNotice = couponError == null
+        ? null
+        : localizedServerMessage(couponError);
   }
 
   Future<void> _updateShippingFee() async {
@@ -299,18 +299,6 @@ class _CartPageState extends State<CartPage> {
     }
 
     return groupsByKey.values.toList(growable: false);
-  }
-
-  void _refreshTotals() {
-    final code = _couponController.text.trim();
-    if (_appliedCoupon != null && code != _appliedCoupon) {
-      _appliedCoupon = null;
-      _couponDiscount = 0;
-    }
-
-    if (mounted) {
-      setState(() {});
-    }
   }
 
   Future<void> _loadCart() async {
@@ -406,19 +394,41 @@ class _CartPageState extends State<CartPage> {
       final coupon = await _cartRepository.applyCoupon(code);
       if (!mounted) return;
 
+      // The server saved it on the cart; GET /carts reports it from now on.
       setState(() {
-        _appliedCoupon = coupon.appliedCoupon.isEmpty
+        _serverCouponCode = coupon.appliedCoupon.isEmpty
             ? code
             : coupon.appliedCoupon;
-        _couponDiscount = coupon.discountAmount;
+        _serverCouponDiscount = coupon.discountAmount;
+        _couponNotice = null;
+        _couponController.clear();
       });
-      _showSnackBar(coupon.message);
+      _showSnackBar(localizedServerMessage(coupon.message));
     } catch (error) {
+      // A refused code leaves the coupon already saved on the cart as is.
+      if (!mounted) return;
+      _showSnackBar(_cleanError(error));
+    } finally {
+      if (mounted) {
+        setState(() => _isApplyingCoupon = false);
+      }
+    }
+  }
+
+  Future<void> _removeCoupon() async {
+    if (_isApplyingCoupon) return;
+    setState(() => _isApplyingCoupon = true);
+
+    try {
+      await _cartRepository.removeCoupon();
       if (!mounted) return;
       setState(() {
-        _appliedCoupon = null;
-        _couponDiscount = 0;
+        _serverCouponCode = null;
+        _serverCouponDiscount = 0;
+        _couponNotice = null;
       });
+    } catch (error) {
+      if (!mounted) return;
       _showSnackBar(_cleanError(error));
     } finally {
       if (mounted) {
@@ -507,8 +517,7 @@ class _CartPageState extends State<CartPage> {
 
     setState(() {
       _items.clear();
-      _appliedCoupon = null;
-      _couponDiscount = 0;
+      _couponNotice = null;
       _serverCouponCode = null;
       _serverCouponDiscount = 0;
       _liveShippingFee = 0;

@@ -59,11 +59,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<String> confirmEmail(String token) async {
+  Future<String> confirmEmail({
+    required String email,
+    required String token,
+  }) async {
     try {
+      // The server checks the code against this email only.
       final response = await _dioConsumer.post(
         Endpoints.confirmEmail,
-        data: {'token': token},
+        data: {'email': email.trim(), 'token': token},
       );
 
       return AuthMessageResponse.fromJson(_asMap(response.data)).message;
@@ -131,14 +135,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<String> changePassword(ChangePasswordRequest request) async {
+  Future<ChangePasswordResponse> changePassword(
+    ChangePasswordRequest request,
+  ) async {
     try {
       final response = await _dioConsumer.post(
         Endpoints.changePassword,
         data: request.toJson(),
       );
 
-      return AuthMessageResponse.fromJson(_asMap(response.data)).message;
+      return ChangePasswordResponse.fromJson(_asMap(response.data));
     } on DioException catch (error, stackTrace) {
       log(
         'Change password request failed',
@@ -200,9 +206,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? currentPassword}) async {
     try {
-      await _dioConsumer.delete(Endpoints.deleteAccount);
+      // Accounts with a password must confirm it; Google-only accounts
+      // have none and send an empty body.
+      await _dioConsumer.delete(
+        Endpoints.deleteAccount,
+        data: {
+          if (currentPassword != null && currentPassword.isNotEmpty)
+            'currentPassword': currentPassword,
+        },
+      );
     } on DioException catch (error, stackTrace) {
       log(
         'Delete account request failed',

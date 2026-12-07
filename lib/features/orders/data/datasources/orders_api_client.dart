@@ -49,6 +49,19 @@ class OrdersApiClient {
     }
   }
 
+  /// `POST /orders/:id/cancel`: answers `{status, message, data: order}`.
+  Future<OrderModel> cancelOrder(String orderId) async {
+    try {
+      final response = await _dio.post(Endpoints.cancelOrder(orderId));
+      final body = _asMap(response.data);
+      final data = _asMap(body['data']);
+      return OrderModel.fromJson(data.isNotEmpty ? data : body);
+    } on DioException catch (error, stackTrace) {
+      log('Cancel order request failed', error: error, stackTrace: stackTrace);
+      throw Exception(ordersDioMessage(error));
+    }
+  }
+
   Future<String?> getOrderInvoiceUrl(String orderId) async {
     try {
       final response = await _dio.get(Endpoints.orderInvoice(orderId));

@@ -8,6 +8,7 @@ class CartDataModel extends CartDataEntity {
     required List<CartItemModel> super.items,
     super.appliedCouponCode,
     super.couponDiscount,
+    super.couponError,
   });
 
   factory CartDataModel.fromJson(Map<String, dynamic> json) {
@@ -47,12 +48,20 @@ class CartDataModel extends CartDataEntity {
       items: itemsList,
       appliedCouponCode: couponCode,
       couponDiscount: couponCode == null ? 0 : _couponDiscount(payload),
+      couponError: couponCode == null ? _couponError(payload) : null,
     );
   }
 
-  /// `GET /api/carts` documents no coupon field, so accept the shapes the
-  /// apply-coupon response uses (`appliedCoupon`) plus common alternatives:
-  /// a plain code string or an object carrying `code`.
+  static String? _couponError(Map<String, dynamic> payload) {
+    final value = payload['couponError'];
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+    return null;
+  }
+
+  /// `GET /api/carts` returns the coupon saved by apply-coupon, checked
+  /// again against the items: `appliedCoupon` (code or null),
+  /// `discountAmount` and `finalTotal`. Common alternatives (an object
+  /// carrying `code`) are accepted too.
   static String? _couponCode(Map<String, dynamic> payload) {
     for (final key in const [
       'appliedCoupon',

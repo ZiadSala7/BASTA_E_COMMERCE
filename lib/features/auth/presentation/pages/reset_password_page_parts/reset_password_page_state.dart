@@ -3,6 +3,11 @@ part of '../reset_password_page.dart';
 class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _tokenController;
+  late final TextEditingController _emailController;
+
+  /// The email comes from the forgot-password screen; ask for it only when
+  /// the page was opened without one (the server needs it with the code).
+  late final bool _askForEmail;
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -12,11 +17,15 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     _tokenController = TextEditingController(
       text: widget.arguments?.token ?? '',
     );
+    final email = widget.arguments?.email.trim() ?? '';
+    _emailController = TextEditingController(text: email);
+    _askForEmail = email.isEmpty;
   }
 
   @override
   void dispose() {
     _tokenController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -28,8 +37,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     }
 
     context.read<AuthCubit>().resetPassword(
-      _tokenController.text.trim(),
-      _passwordController.text,
+      email: _emailController.text.trim(),
+      token: _tokenController.text.trim(),
+      newPassword: _passwordController.text,
     );
   }
 
@@ -66,6 +76,20 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   subtitle: localizations.resetPasswordSubtitle,
                 ),
                 const SizedBox(height: 26),
+                if (_askForEmail) ...[
+                  AuthTextField(
+                    controller: _emailController,
+                    hintText: localizations.emailHint,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) =>
+                        AuthValidators.email(value, localizations),
+                    prefixIcon: const Icon(
+                      Icons.email_outlined,
+                      color: Color(0xFF9CA0B6),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 AuthTextField(
                   controller: _tokenController,
                   hintText: localizations.resetTokenHint,

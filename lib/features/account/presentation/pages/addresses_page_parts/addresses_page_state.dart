@@ -1,18 +1,48 @@
 part of '../addresses_page.dart';
 
 class _AddressesPageState extends State<AddressesPage> {
+  late final SavedAddressesRepository _repository;
   List<SavedAddressModel> _addresses = const [];
+  bool _isBusy = false;
 
   @override
   void initState() {
     super.initState();
-    _loadAddresses();
+    _repository = sl<SavedAddressesRepository>();
+    _addresses = _repository.cached();
+    _refreshFromServer();
   }
 
-  void _loadAddresses() {
-    setState(() {
-      _addresses = SavedAddressesLocalDataSource.load();
+  void _showCached() {
+    setState(() => _addresses = _repository.cached());
+  }
+
+  Future<void> _refreshFromServer() async {
+    await _run(() async {
+      final addresses = await _repository.load();
+      if (mounted) setState(() => _addresses = addresses);
     });
+  }
+
+  /// Runs a server call; on failure shows why and keeps the cached list.
+  Future<void> _run(Future<void> Function() action) async {
+    setState(() => _isBusy = true);
+    try {
+      await action();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              error.toString().replaceFirst(RegExp(r'^Exception:\s*'), ''),
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
   }
 
   Future<void> _openEditor([SavedAddressModel? address]) async {
@@ -23,11 +53,11 @@ class _AddressesPageState extends State<AddressesPage> {
       builder: (_) => _AddressEditorSheet(address: address),
     );
 
-    if (result == null) return;
+    if (result == null || !mounted) return;
 
-    await SavedAddressesLocalDataSource.upsert(result);
+    await _run(() => _repository.save(result));
     if (!mounted) return;
-    _loadAddresses();
+    _showCached();
   }
 
   Future<void> _deleteAddress(SavedAddressModel address) async {
@@ -55,17 +85,17 @@ class _AddressesPageState extends State<AddressesPage> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
-    await SavedAddressesLocalDataSource.delete(address.id);
+    await _run(() => _repository.delete(address.id));
     if (!mounted) return;
-    _loadAddresses();
+    _showCached();
   }
 
   Future<void> _setDefault(SavedAddressModel address) async {
-    await SavedAddressesLocalDataSource.setDefault(address.id);
+    await _run(() => _repository.setDefault(address.id));
     if (!mounted) return;
-    _loadAddresses();
+    _showCached();
   }
 
   @override
@@ -83,11 +113,13 @@ class _AddressesPageState extends State<AddressesPage> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openEditor(),
+        onPressed: _isBusy ? null : () => _openEditor(),
         icon: const Icon(Icons.add_location_alt_outlined),
         label: Text(l10n.pick(ar: 'إضافة عنوان', en: 'Add address')),
       ),
-      body: _addresses.isEmpty
+      body: _isBusy && _addresses.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : _addresses.isEmpty
           ? EmptyState(
               icon: Icons.location_on_outlined,
               title: l10n.pick(ar: 'لا توجد عناوين', en: 'No addresses yet'),

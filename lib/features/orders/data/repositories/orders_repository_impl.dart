@@ -30,6 +30,11 @@ class OrdersRepositoryImpl implements OrdersRepository {
   }
 
   @override
+  Future<OrderEntity> cancelOrder(String orderId) {
+    return _remoteDataSource.cancelOrder(orderId);
+  }
+
+  @override
   Future<CheckoutResultEntity> checkout({
     required Map<String, dynamic> address,
     required String paymentMethod,

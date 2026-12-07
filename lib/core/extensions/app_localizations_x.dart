@@ -33,8 +33,8 @@ extension AppLocalizationsX on AppLocalizations {
   String get deleteAccountConfirmTitle =>
       pick(ar: 'تأكيد حذف الحساب', en: 'Delete Account');
   String get deleteAccountConfirmMessage => pick(
-    ar: 'هل أنت متأكد من رغبتك في حذف حسابك؟ سيؤدي هذا الإجراء إلى حذف جميع بياناتك وطلباتك وعناوينك نهائياً ولا يمكن التراجع عنه.',
-    en: 'Are you sure you want to delete your account? This action will permanently remove all your data, orders, and addresses, and cannot be undone.',
+    ar: 'هل أنت متأكد من رغبتك في حذف حسابك؟ سيتم حذف بياناتك الشخصية وعناوينك ومفضلتك وسلتك نهائياً ولا يمكن التراجع عن ذلك. يجب أن تكون كل طلباتك قد وصلت أو أُلغيت أولاً.',
+    en: 'Are you sure you want to delete your account? Your personal data, addresses, favorites and cart will be removed permanently and this cannot be undone. All your orders must be delivered or cancelled first.',
   );
   String get confirmDelete =>
       pick(ar: 'نعم، حذف الحساب', en: 'Yes, delete account');

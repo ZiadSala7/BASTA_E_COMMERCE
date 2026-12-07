@@ -5,7 +5,7 @@ class ConfirmEmailUseCase {
 
   const ConfirmEmailUseCase(this._repository);
 
-  Future<String> call({required String token}) {
-    return _repository.confirmEmail(token);
+  Future<String> call({required String email, required String token}) {
+    return _repository.confirmEmail(email: email, token: token);
   }
 }

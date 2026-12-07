@@ -25,7 +25,15 @@ class SavedAddressModel {
   final double longitude;
   final bool isDefault;
 
+  /// Sent when the customer left the postal code empty: the API requires
+  /// one (checkout rejects parts shorter than 2 characters).
+  static const String defaultPostalCode = '11183';
+
   String get street => streetAddress;
+
+  /// False for addresses from the server that were never pinned on this
+  /// device (the server keeps no coordinates).
+  bool get hasLocation => latitude != 0 || longitude != 0;
 
   factory SavedAddressModel.fromJson(Map<String, dynamic> json) {
     return SavedAddressModel(
@@ -60,12 +68,15 @@ class SavedAddressModel {
   }
 
   Map<String, dynamic> toCheckoutPayload() {
+    // Checkout rejects address parts shorter than 2 characters.
+    String part(String value, String fallback) =>
+        value.trim().length >= 2 ? value.trim() : fallback;
     return {
       'streetAddress': streetAddress,
       'city': city,
-      'state': state,
-      'postalCode': postalCode,
-      'country': country,
+      'state': part(state, city),
+      'postalCode': part(postalCode, defaultPostalCode),
+      'country': part(country, 'Jordan'),
       'phone': phone,
       'latitude': latitude,
       'longitude': longitude,

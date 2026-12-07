@@ -5,7 +5,7 @@ class DeleteAccountUseCase {
 
   const DeleteAccountUseCase(this._repository);
 
-  Future<void> call() {
-    return _repository.deleteAccount();
+  Future<void> call({String? currentPassword}) {
+    return _repository.deleteAccount(currentPassword: currentPassword);
   }
 }

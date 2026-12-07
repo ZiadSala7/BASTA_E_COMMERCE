@@ -69,6 +69,11 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   @override
+  Future<void> removeCoupon() {
+    return _remoteDataSource.removeCoupon();
+  }
+
+  @override
   Future<double> getCartTotal() async {
     try {
       final cart = await getCart();

@@ -1,5 +1,6 @@
 // T11: the cart page shows a coupon the server already applied to the cart
-// and hands it to checkout; a coupon applied on the page wins over it.
+// and hands it to checkout; applying another one replaces it (the server
+// saves the new one on the cart, F12).
 import 'package:busta/features/cart/presentation/pages/cart_checkout_page.dart';
 import 'package:busta/features/cart/presentation/pages/cart_page.dart';
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ void main() {
     });
   });
 
-  testWidgets('a coupon applied on the page wins over the server coupon', (
+  testWidgets('applying a coupon replaces the one saved on the cart', (
     tester,
   ) async {
     await ignoringFontErrors(() async {

@@ -14,6 +14,9 @@ abstract class CartRepository {
   Future<void> removeFromCart(String variantId);
   Future<void> updateQuantity(String variantId, int quantity);
   Future<CartCouponEntity> applyCoupon(String code);
+
+  /// Forgets the coupon saved on the cart (`DELETE /carts/coupon`).
+  Future<void> removeCoupon();
   Future<double> getCartTotal();
   Future<void> clearCart();
 }

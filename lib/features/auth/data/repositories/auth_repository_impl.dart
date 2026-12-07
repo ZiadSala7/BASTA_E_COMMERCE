@@ -111,8 +111,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<String> confirmEmail(String token) {
-    return _remoteDataSource.confirmEmail(token);
+  Future<String> confirmEmail({required String email, required String token}) {
+    return _remoteDataSource.confirmEmail(email: email, token: token);
   }
 
   @override
@@ -128,17 +128,30 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<String> resetPassword(String token, String newPassword) {
+  Future<String> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) {
     return _remoteDataSource.resetPassword(
-      ResetPasswordRequest(token: token, newPassword: newPassword),
+      ResetPasswordRequest(
+        email: email,
+        token: token,
+        newPassword: newPassword,
+      ),
     );
   }
 
   @override
-  Future<String> changePassword(String oldPassword, String newPassword) {
-    return _remoteDataSource.changePassword(
+  Future<String> changePassword(String oldPassword, String newPassword) async {
+    final response = await _remoteDataSource.changePassword(
       ChangePasswordRequest(oldPassword: oldPassword, newPassword: newPassword),
     );
+    // The server signs out every older token: keep this session alive with
+    // the new one, or the next request would log the user out.
+    final token = response.token;
+    if (token != null) await _localDataSource.replaceToken(token);
+    return response.message;
   }
 
   @override
@@ -146,11 +159,13 @@ class AuthRepositoryImpl implements AuthRepository {
     String? name,
     String? phone,
     String? email,
+    String? currentPassword,
   }) async {
     final request = UpdateProfileRequest(
       name: name,
       phone: phone,
       email: email,
+      currentPassword: currentPassword,
     );
     if (request.toJson().isEmpty) {
       throw Exception('Please change at least one profile field.');
@@ -244,10 +259,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? currentPassword}) async {
     // If the server refuses, keep the session so the user sees the error and
     // can retry, instead of being signed out with the account still alive.
-    await _remoteDataSource.deleteAccount();
+    await _remoteDataSource.deleteAccount(currentPassword: currentPassword);
     try {
       await _firebaseSocialAuthDataSource.signOut();
     } catch (_) {

@@ -20,7 +20,7 @@ import '../../../../core/utils/open_street_map_attribution.dart';
 import '../../../../core/widgets/location_picker_page.dart';
 import '../../../../core/widgets/status/empty_state.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../account/data/datasources/saved_addresses_local_datasource.dart';
+import '../../../account/data/repositories/saved_addresses_repository.dart';
 import '../../../account/data/models/saved_address_model.dart';
 import '../../../account/presentation/pages/addresses_page.dart';
 import '../../domain/entities/cart_item_entity.dart';
