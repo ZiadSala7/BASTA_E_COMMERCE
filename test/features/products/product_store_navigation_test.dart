@@ -23,7 +23,7 @@ void main() {
                 product: ProductDetailArgs(
                   id: 'product-1',
                   title: 'Product',
-                  price: 'JD 10.00',
+                  price: 'JOD 10.00',
                   storeName: 'Barakat Store',
                   storeSlug: 'barakat-store',
                 ),

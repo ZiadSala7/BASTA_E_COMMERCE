@@ -108,7 +108,7 @@ class _HomePageState extends State<HomePage> {
     if (value == null) return '';
     final l10n = AppLocalizations.of(context);
     if (l10n != null) return l10n.formatPrice(value);
-    return 'JD ${value.toStringAsFixed(2)}';
+    return 'JOD ${value.toStringAsFixed(2)}';
   }
 
   String? _discountLabel(HomeProductEntity product) {

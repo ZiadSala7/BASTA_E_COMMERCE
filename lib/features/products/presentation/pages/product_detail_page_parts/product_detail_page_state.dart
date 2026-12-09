@@ -128,7 +128,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   String get _currentDisplayPrice => _currentUnitPrice > 0
-      ? 'JD ${_currentUnitPrice.toStringAsFixed(2)}'
+      ? 'JOD ${_currentUnitPrice.toStringAsFixed(2)}'
       : _product.price;
 
   double? get _currentCompareAtPrice {
@@ -142,7 +142,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   String? get _currentOldPrice =>
       _currentCompareAtPrice != null &&
           _currentCompareAtPrice! > _currentUnitPrice
-      ? 'JD ${_currentCompareAtPrice!.toStringAsFixed(2)}'
+      ? 'JOD ${_currentCompareAtPrice!.toStringAsFixed(2)}'
       : null;
 
   int? get _currentStockQuantity =>

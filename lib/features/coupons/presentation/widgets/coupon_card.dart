@@ -388,7 +388,7 @@ class CouponCard extends StatelessWidget {
                       child: Text(
                         l10n.pick(
                           ar: '• الحد الأدنى للطلب: ${l10n.formatPrice(coupon.numericMinOrder)}',
-                          en: '• Minimum order amount: JD ${coupon.numericMinOrder.toStringAsFixed(2)}',
+                          en: '• Minimum order amount: JOD ${coupon.numericMinOrder.toStringAsFixed(2)}',
                         ),
                         style: GoogleFonts.cairo(
                           fontSize: 11,

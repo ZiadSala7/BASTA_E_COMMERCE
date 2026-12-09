@@ -92,7 +92,7 @@ class HomeFeaturedProduct {
 
   static String _formatPrice(double? parsed, Object? fallback) {
     if (parsed == null) return (fallback ?? '').toString();
-    return 'JD ${parsed.toStringAsFixed(2)}';
+    return 'JOD ${parsed.toStringAsFixed(2)}';
   }
 
   static String _imageUrlFromJson(Map<String, dynamic> json) {

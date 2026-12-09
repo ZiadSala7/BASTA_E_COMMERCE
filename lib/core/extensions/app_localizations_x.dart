@@ -57,7 +57,7 @@ extension AppLocalizationsX on AppLocalizations {
     ar: 'تعذر فتح حساب التواصل الاجتماعي. حاول مرة أخرى.',
     en: 'Could not open the social media account. Please try again.',
   );
-  static String currencyLabelFor(bool isArabic) => isArabic ? 'د.أ' : 'JD';
+  static String currencyLabelFor(bool isArabic) => isArabic ? 'د.أ' : 'JOD';
   String get currencyLabel => currencyLabelFor(isArabic);
   String get notificationSettings => pick(ar: 'الإشعارات', en: 'Notifications');
   String get currentLocationError => pick(

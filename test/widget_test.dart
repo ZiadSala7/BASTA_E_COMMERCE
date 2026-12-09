@@ -33,7 +33,7 @@ void main() {
 
     // Verify quantity and total price are rendered
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('JD 49.98'), findsOneWidget);
+    expect(find.text('JOD 49.98'), findsOneWidget);
 
     // Tap Add to Cart button
     await tester.tap(find.byType(ElevatedButton).first);

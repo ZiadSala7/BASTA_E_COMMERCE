@@ -499,7 +499,7 @@ class _InvoicePreviewPageState extends State<InvoicePreviewPage> {
 
   String _formatAmount(num amount, AppLocalizations l10n) {
     final formatted = amount.toStringAsFixed(2);
-    return l10n.isArabic ? '$formatted د.أ' : 'JD $formatted';
+    return l10n.isArabic ? '$formatted د.أ' : 'JOD $formatted';
   }
 
   String _safeFileName(String value) {

@@ -98,10 +98,10 @@ class ProductDetailArgs {
       id: entity.id,
       title: entity.name,
       slug: entity.slug,
-      price: priceNum > 0 ? 'JD ${priceNum.toStringAsFixed(2)}' : '',
+      price: priceNum > 0 ? 'JOD ${priceNum.toStringAsFixed(2)}' : '',
       unitPrice: priceNum,
       oldPrice: compareNum != null && compareNum > priceNum
-          ? 'JD ${compareNum.toStringAsFixed(2)}'
+          ? 'JOD ${compareNum.toStringAsFixed(2)}'
           : null,
       compareAtPrice: compareNum,
       discountEndDate: entity.discountEndDate,
@@ -146,7 +146,7 @@ class ProductDetailArgs {
     if (args.unitPrice <= 0 && directUnitPrice > 0) {
       return args.copyWith(
         unitPrice: directUnitPrice,
-        price: 'JD ${directUnitPrice.toStringAsFixed(2)}',
+        price: 'JOD ${directUnitPrice.toStringAsFixed(2)}',
       );
     }
     return args;
