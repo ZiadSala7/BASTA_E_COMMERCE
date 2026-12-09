@@ -31,6 +31,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     super.dispose();
   }
 
+  /// Asks the server for a new code (APP-25). The previous code stops
+  /// working, so the field is cleared.
+  void _resendCode() {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      _formKey.currentState?.validate();
+      return;
+    }
+    _tokenController.clear();
+    context.read<AuthCubit>().forgotPassword(email);
+  }
+
   void _submit() {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -49,6 +61,12 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
+        if (state is AuthPasswordResetEmailSent) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
+        }
+
         if (state is AuthPasswordReset) {
           ScaffoldMessenger.of(
             context,
@@ -75,6 +93,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   title: localizations.resetPasswordTitle,
                   subtitle: localizations.resetPasswordSubtitle,
                 ),
+                if (!_askForEmail) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    localizations.resetCodeSentTo(_emailController.text),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
                 const SizedBox(height: 26),
                 if (_askForEmail) ...[
                   AuthTextField(
@@ -93,8 +119,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 AuthTextField(
                   controller: _tokenController,
                   hintText: localizations.resetTokenHint,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
                   validator: (value) {
-                    if ((value ?? '').trim().isEmpty) {
+                    if ((value ?? '').trim().length != 6) {
                       return localizations.resetTokenRequired;
                     }
                     return null;
@@ -102,6 +133,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   prefixIcon: const Icon(
                     Icons.key_outlined,
                     color: Color(0xFF9CA0B6),
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: state is AuthLoading ? null : _resendCode,
+                    child: Text(localizations.resendCodeAction),
                   ),
                 ),
                 const SizedBox(height: 14),

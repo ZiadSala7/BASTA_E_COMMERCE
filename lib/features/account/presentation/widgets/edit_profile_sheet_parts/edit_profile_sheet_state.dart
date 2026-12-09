@@ -51,16 +51,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     if (name == null && phone == null && email == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.pick(
-                ar: 'No profile changes to save',
-                en: 'No profile changes to save',
-              ),
-            ),
-          ),
-        );
+        ..showSnackBar(SnackBar(content: Text(l10n.noProfileChanges)));
       return;
     }
 
@@ -83,10 +74,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     final name = value?.trim() ?? '';
     if (name.isEmpty) return l10n.nameRequired;
     if (name.length < 2) {
-      return l10n.pick(
-        ar: 'Name must be at least 2 characters',
-        en: 'Name must be at least 2 characters',
-      );
+      return l10n.nameTooShort;
     }
     return null;
   }
@@ -163,10 +151,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n.pick(
-                        ar: 'Update your name, phone number, or email address',
-                        en: 'Update your name, phone number, or email address',
-                      ),
+                      l10n.editProfileSubtitle,
                       style: GoogleFonts.cairo(
                         fontSize: 13,
                         color: colorScheme.onSurfaceVariant,
@@ -243,7 +228,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                             )
                           : const Icon(Icons.save_outlined),
                       label: Text(
-                        l10n.pick(ar: 'Save changes', en: 'Save changes'),
+                        l10n.saveChanges,
                         style: GoogleFonts.cairo(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,

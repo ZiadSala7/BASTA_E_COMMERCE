@@ -5,4 +5,7 @@ abstract class ShippingRepository {
     required String city,
     String? streetAddress,
   });
+
+  /// Zone names of the governorates a customer can choose (never empty).
+  Future<List<String>> governorateNames();
 }

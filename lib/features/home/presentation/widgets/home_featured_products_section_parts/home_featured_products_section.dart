@@ -66,7 +66,11 @@ class HomeFeaturedProductsSection extends StatelessWidget {
                   storeName: product.storeName,
                   imageUrl: product.imageUrl,
                   discountBadge: product.discountLabel,
-                  reviewCount: product.reviewCount,
+                  // The products list sends no review count: hide "(0)"
+                  // rather than claim there are none (APP-22).
+                  reviewCount: product.reviewCount > 0
+                      ? product.reviewCount
+                      : null,
                   isFavorite: favoriteProductIds.contains(product.id),
                   isFavoriteUpdating: updatingFavoriteProductIds.contains(
                     product.id,

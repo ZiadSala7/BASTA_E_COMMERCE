@@ -34,9 +34,9 @@
   "forgotPasswordTitle": "Reset password",
   "forgotPasswordSubtitle": "Please enter the email linked to your account so we can send reset instructions.",
   "resetPasswordTitle": "Reset password",
-  "resetPasswordSubtitle": "Paste the token from your email and choose a new password.",
-  "resetTokenHint": "Reset token",
-  "resetTokenRequired": "Reset token is required",
+  "resetPasswordSubtitle": "Enter the 6-digit code we sent to your email and choose a new password.",
+  "resetTokenHint": "Reset code (6 digits)",
+  "resetTokenRequired": "Please enter the 6-digit code",
   "resetPasswordButton": "Reset password",
   "verificationTitle": "Verification",
   "verificationSubtitle": "We sent a verification code to {destination}",
@@ -86,5 +86,77 @@
   "tryAgain": "Try Again",
   "primeVideo": "Prime Video",
   "couponHint": "Coupon code (optional)",
-  "referralCodeHint": "Referral code (optional)"
+  "referralCodeHint": "Referral code (optional)",
+  "resetCodeSentTo": "The code was sent to {email}",
+  "@resetCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "registrationCodeSent": "We sent a verification code to your email.",
+  "googleSignInCancelled": "Google sign-in was cancelled.",
+  "googleSignInFailed": "Could not sign in with Google. Please try again.",
+  "editProfileSubtitle": "Update your name, phone number, or email address",
+  "saveChanges": "Save changes",
+  "profileUpdated": "Profile updated successfully",
+  "roleCustomer": "Customer",
+  "roleVendor": "Vendor",
+  "roleAdmin": "Admin",
+  "changePassword": "Change password",
+  "changePasswordSubtitle": "Enter your current password, then choose a new one.",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmNewPassword": "Confirm new password",
+  "currentPasswordRequired": "Please enter your current password",
+  "newPasswordSameAsCurrent": "The new password must be different from the current one",
+  "passwordChanged": "Password changed successfully.",
+  "noProfileChanges": "No profile changes to save",
+  "nameTooShort": "Name must be at least 2 characters",
+  "variantSize": "Size",
+  "variantColor": "Color",
+  "variantWeight": "Weight",
+  "variantOptionsTitle": "Options",
+  "variantOptionNumber": "Option {number}",
+  "@variantOptionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseOptionsTitle": "Choose an option",
+  "addToCartAction": "Add to cart",
+  "soldOut": "Sold out",
+  "noReviewsYet": "No reviews yet",
+  "reviewsCount": "{count} reviews",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "customerFallbackName": "Customer",
+  "reviewCommentRequired": "Please write a comment about the product",
+  "rateProduct": "Rate product",
+  "priceRange": "Price range",
+  "priceFrom": "From {price}",
+  "@priceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "governorateLabel": "Governorate",
+  "governorateRequired": "Please choose the governorate",
+  "governorateFeeHint": "The delivery fee depends on the governorate.",
+  "chooseOnMapOptional": "Pin the location on the map (optional)",
+  "locationPinned": "Location pinned",
+  "removePin": "Remove pin",
+  "invalidJordanPhone": "Enter a Jordanian mobile number, e.g. 0791234567",
+  "postalCodeOptional": "Postal code (optional)",
+  "phoneOptionalForAddress": "Phone number for this address (optional)"
 }

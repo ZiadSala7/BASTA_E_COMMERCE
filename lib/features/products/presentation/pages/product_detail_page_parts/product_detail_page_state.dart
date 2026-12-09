@@ -5,8 +5,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   int _selectedImageIndex = 0;
   late ProductDetailArgs _product;
   ProductVariantEntity? _selectedVariant;
-  String? _selectedSize;
-  String? _selectedColor;
 
   late final AddCartItemUseCase _addCartItem;
   late final AddProductReviewUseCase _addProductReview;
@@ -50,17 +48,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   void _initVariantSelection(ProductDetailArgs product) {
-    _selectedVariant = product.defaultVariant;
-    _selectedSize =
-        _selectedVariant?.size ??
-        (product.availableSizes.isNotEmpty
-            ? product.availableSizes.first
-            : null);
-    _selectedColor =
-        _selectedVariant?.color ??
-        (product.availableColors.isNotEmpty
-            ? product.availableColors.first
-            : null);
+    // Keep the customer's choice when the full product arrives.
+    final current = _selectedVariant?.id;
+    ProductVariantEntity? kept;
+    for (final variant in product.variants) {
+      if (variant.id == current) kept = variant;
+    }
+    _selectedVariant = kept ?? product.defaultVariant;
   }
 
   Future<void> _loadProductDetails() async {
@@ -96,25 +90,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     }
   }
 
-  void _onSizeSelected(String size) {
+  void _onVariantSelected(ProductVariantEntity variant) {
     setState(() {
-      _selectedSize = size;
-      _selectedVariant = _product.findVariant(
-        size: size,
-        color: _selectedColor,
-      );
-      _syncVariantImage(_selectedVariant);
-    });
-  }
-
-  void _onColorSelected(String color) {
-    setState(() {
-      _selectedColor = color;
-      _selectedVariant = _product.findVariant(
-        size: _selectedSize,
-        color: color,
-      );
-      _syncVariantImage(_selectedVariant);
+      _selectedVariant = variant;
+      _syncVariantImage(variant);
     });
   }
 
@@ -173,7 +152,18 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       ? _selectedVariant!.isOutOfStock
       : _product.isOutOfStock;
 
+  /// Average of the loaded reviews, so the rating chip matches the reviews
+  /// block below it (APP-7): product endpoints send no rating.
+  double? get _reviewsAverage => _reviews.isEmpty
+      ? _product.rating
+      : _reviews.fold<double>(0, (sum, review) => sum + review.rating) /
+            _reviews.length;
+
   ProductDetailArgs get _resolvedProduct => _product.copyWith(
+    rating: _reviewsAverage,
+    reviewCount: _isLoadingReviews || _reviewsError != null
+        ? _product.reviewCount
+        : _reviews.length,
     price: _currentDisplayPrice,
     unitPrice: _currentUnitPrice,
     oldPrice: _currentOldPrice,
@@ -233,10 +223,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       ProductVariantSelector(
                         product: _product,
                         selectedVariant: _selectedVariant,
-                        selectedSize: _selectedSize,
-                        selectedColor: _selectedColor,
-                        onSizeSelected: _onSizeSelected,
-                        onColorSelected: _onColorSelected,
+                        onVariantSelected: _onVariantSelected,
                       ),
 
                       // Description & Specifications

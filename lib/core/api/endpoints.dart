@@ -48,6 +48,7 @@ class Endpoints {
   // Shipping
   static const String shipping = 'api/shipping';
   static const String calculateShipping = '$shipping/calculate';
+  static const String shippingZones = '$shipping/zones';
 
   // Orders & Tracking
   static const String orders = 'api/orders';

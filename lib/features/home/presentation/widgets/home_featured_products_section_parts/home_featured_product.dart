@@ -16,6 +16,9 @@ class HomeFeaturedProduct {
   final String? discountLabel;
   final int reviewCount;
 
+  /// More than one variant: "add to cart" opens the product page (APP-6).
+  final int variantCount;
+
   const HomeFeaturedProduct({
     required this.id,
     this.slug = '',
@@ -31,6 +34,7 @@ class HomeFeaturedProduct {
     this.badgeText = '',
     this.discountLabel,
     this.reviewCount = 0,
+    this.variantCount = 0,
   });
 
   factory HomeFeaturedProduct.fromJson(Map<String, dynamic> json) {

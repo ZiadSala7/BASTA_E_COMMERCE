@@ -246,8 +246,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    // The backend has no logout route (POST /api/users/logout returns 404);
-    // JWTs are stateless, so ending the session is entirely client-side.
+    // Newer servers end the token on POST /users/logout (U7). Best effort:
+    // older servers answer 404 and an offline phone must still log out, so
+    // the local session is cleared whatever the answer.
+    try {
+      await _remoteDataSource.logout().timeout(const Duration(seconds: 5));
+    } catch (_) {}
     try {
       await _firebaseSocialAuthDataSource.signOut();
     } catch (_) {

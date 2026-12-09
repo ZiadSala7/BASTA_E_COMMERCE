@@ -18,6 +18,8 @@ class ApiInterceptors extends Interceptor {
     Endpoints.confirmEmail,
     Endpoints.resendConfirmation,
     Endpoints.changePassword,
+    // Logging out with an already-ended token is not an expired session.
+    Endpoints.logout,
   ];
 
   bool _isHandlingExpiredSession = false;

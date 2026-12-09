@@ -49,12 +49,21 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                 color: Color(0xFFF59E0B),
               ),
               const SizedBox(width: 8),
-              Text(
-                l10n.pick(ar: 'تقييمات وآراء العملاء', en: 'Customer Reviews'),
-                style: GoogleFonts.cairo(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: colorScheme.onSurface,
+              // Expanded + 2 lines: the title wraps instead of overflowing
+              // the row on 412dp phones (APP-7).
+              Expanded(
+                child: Text(
+                  l10n.pick(
+                    ar: 'تقييمات وآراء العملاء',
+                    en: 'Customer Reviews',
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -73,7 +82,7 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                   ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => setState(() => _showComposer = !_showComposer),
                 borderRadius: BorderRadius.circular(8),
@@ -225,7 +234,18 @@ class _ReviewsSectionState extends State<ReviewsSection> {
 
   Future<void> _submitReview() async {
     final comment = _commentController.text.trim();
-    if (comment.isEmpty || widget.isSubmitting) return;
+    if (widget.isSubmitting) return;
+    if (comment.isEmpty) {
+      // Say why nothing happens (APP-23).
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.reviewCommentRequired),
+          ),
+        );
+      return;
+    }
 
     final submitted = await widget.onSubmitReview(_rating, comment);
     if (!mounted) return;

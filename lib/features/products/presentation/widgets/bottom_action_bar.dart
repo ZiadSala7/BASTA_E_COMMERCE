@@ -149,7 +149,6 @@ class BottomActionBar extends StatelessWidget {
                 // Total Price for selected quantity
                 if (totalPrice > 0)
                   Expanded(
-                    flex: 2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -178,125 +177,118 @@ class BottomActionBar extends StatelessWidget {
                       ],
                     ),
                   ),
-
-                // Action Buttons
+              ],
+            ),
+            const SizedBox(height: 10),
+            // Action buttons on their own row, so "أضف للسلة" is never cut
+            // on 412dp phones (APP-8).
+            Row(
+              children: [
                 Expanded(
-                  flex: 3,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: 48,
-                          // Icon + Flexible label: the label ellipsizes on narrow
-                          // phones instead of overflowing the button.
-                          child: ElevatedButton(
-                            onPressed:
-                                (isAddingToCart ||
-                                    isOutOfStock ||
-                                    onAddToCart == null)
-                                ? null
-                                : onAddToCart,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            // On the narrowest phones there is no room for the cart icon,
-                            // so only the label is shown.
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                final showIcon = constraints.maxWidth >= 72;
-                                return Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (showIcon || isAddingToCart) ...[
-                                      isAddingToCart
-                                          ? const SizedBox(
-                                              width: 18,
-                                              height: 18,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: Colors.white,
-                                              ),
-                                            )
-                                          : const Icon(
-                                              Icons.add_shopping_cart_rounded,
-                                              size: 17,
-                                            ),
-                                      const SizedBox(width: 4),
-                                    ],
-                                    Flexible(
-                                      child: Text(
-                                        isOutOfStock
-                                            ? l10n.pick(
-                                                ar: 'نفذ',
-                                                en: 'Sold Out',
-                                              )
-                                            : l10n.pick(
-                                                ar: 'أضف للسلة',
-                                                en: 'Add to Cart',
-                                              ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.cairo(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
+                  child: SizedBox(
+                    height: 48,
+                    // Icon + Flexible label: the label ellipsizes on narrow
+                    // phones instead of overflowing the button.
+                    child: ElevatedButton(
+                      onPressed:
+                          (isAddingToCart ||
+                              isOutOfStock ||
+                              onAddToCart == null)
+                          ? null
+                          : onAddToCart,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed:
-                              (isAddingToCart ||
-                                  isOutOfStock ||
-                                  onBuyNow == null)
-                              ? null
-                              : onBuyNow,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1E293B),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: Row(
+                      // On the narrowest phones there is no room for the cart icon,
+                      // so only the label is shown.
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final showIcon = constraints.maxWidth >= 72;
+                          return Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.flash_on_rounded,
-                                size: 16,
-                                color: Color(0xFFFFB800),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                l10n.pick(ar: 'شراء', en: 'Buy'),
-                                style: GoogleFonts.cairo(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
+                              if (showIcon || isAddingToCart) ...[
+                                isAddingToCart
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.add_shopping_cart_rounded,
+                                        size: 17,
+                                      ),
+                                const SizedBox(width: 4),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  isOutOfStock
+                                      ? l10n.pick(ar: 'نفذ', en: 'Sold Out')
+                                      : l10n.pick(
+                                          ar: 'أضف للسلة',
+                                          en: 'Add to Cart',
+                                        ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                             ],
-                          ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed:
+                          (isAddingToCart || isOutOfStock || onBuyNow == null)
+                          ? null
+                          : onBuyNow,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E293B),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.flash_on_rounded,
+                            size: 16,
+                            color: Color(0xFFFFB800),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.pick(ar: 'شراء', en: 'Buy'),
+                            style: GoogleFonts.cairo(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],

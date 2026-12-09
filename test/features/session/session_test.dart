@@ -77,12 +77,12 @@ void main() {
   });
 
   group('logout', () {
-    test('wipes the session without calling the missing route', () async {
+    test('ends the token on the server (U7) and wipes the session', () async {
       await sl<AuthRepository>().logout();
 
       expect(await token(), isNull);
       expectUserDataWiped();
-      expect(api.requests.where((r) => r.path.contains('logout')), isEmpty);
+      expect(api.requests.where((r) => r.path.contains('users/logout')), hasLength(1));
     });
   });
 

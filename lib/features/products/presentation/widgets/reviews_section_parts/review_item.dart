@@ -9,9 +9,10 @@ class _ReviewItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    final initial = review.authorName.trim().isEmpty
-        ? 'C'
-        : review.authorName.trim().characters.first.toUpperCase();
+    final name = review.authorName.trim().isEmpty
+        ? l10n.customerFallbackName
+        : review.authorName.trim();
+    final initial = name.characters.first.toUpperCase();
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -49,7 +50,7 @@ class _ReviewItem extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            review.authorName,
+                            name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(

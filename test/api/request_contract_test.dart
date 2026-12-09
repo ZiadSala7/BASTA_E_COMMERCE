@@ -150,7 +150,7 @@ void main() {
       expect(bodyOf('api/carts/apply-coupon'), {'code': 'SAVE10'});
     });
 
-    test('shipping normalizes Arabic Amman to the API zone name', () async {
+    test('shipping normalizes Arabic Amman to the governorate zone name (U4)', () async {
       final shipping = ShippingRemoteDataSourceImpl(dioConsumer: dio);
       api.handler = (_) => FakeReply.json(200, {
         'status': 'success',
@@ -158,7 +158,7 @@ void main() {
       });
       await shipping.calculateShipping(city: 'عمّان', streetAddress: 'St');
       expect(bodyOf('api/shipping/calculate'), {
-        'city': 'Amman',
+        'city': 'Amman Governorate',
         'streetAddress': 'St',
       });
     });

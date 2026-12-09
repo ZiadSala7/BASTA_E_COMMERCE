@@ -43,6 +43,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
+        // The reset page pushed on top listens too ("resend code"): only
+        // the visible page reacts, so it is not pushed twice.
+        if (ModalRoute.of(context)?.isCurrent == false) return;
         if (state is AuthPasswordResetEmailSent) {
           ScaffoldMessenger.of(
             context,

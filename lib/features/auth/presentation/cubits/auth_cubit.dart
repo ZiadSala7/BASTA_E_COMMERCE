@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/api/api_error.dart';
+import '../../../../core/utils/app_strings.dart';
 
 import '../../domain/entities/user_entity.dart';
 import '../../domain/usecases/change_password_usecase.dart';
@@ -121,10 +122,15 @@ class AuthCubit extends Cubit<AuthState> {
         referralCode: referralCode,
       );
 
-      final confirmationMessage = await _requestConfirmationCode(email);
+      // The server e-mails the code when it creates the account. Asking for
+      // another code here would replace it, so the code in the first e-mail
+      // would not work (APP-3); "resend code" stays on the next screen.
       if (isClosed) return;
       emit(
-        AuthRegistrationPending(registeredUser, message: confirmationMessage),
+        AuthRegistrationPending(
+          registeredUser,
+          message: appStrings().registrationCodeSent,
+        ),
       );
     } catch (e) {
       if (isClosed) return;
@@ -212,6 +218,12 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (e) {
       if (isClosed) return;
       emit(AuthError(_mapErrorMessage(e)));
+      // Still signed in: show the profile again behind the error.
+      try {
+        final user = await _getCurrentUserUseCase();
+        if (isClosed) return;
+        emit(AuthAuthenticated(user));
+      } catch (_) {}
     }
   }
 
@@ -234,9 +246,10 @@ class AuthCubit extends Cubit<AuthState> {
         emit(
           AuthProfileEmailVerificationRequired(
             email: user.user.email,
-            message:
-                user.message ??
-                'Profile updated. Please verify your new email before logging in again.',
+            message: localizedServerMessage(
+              user.message ??
+                  'Profile updated. Please check your new email to verify the address before logging in again.',
+            ),
           ),
         );
         return;
@@ -312,13 +325,5 @@ class AuthCubit extends Cubit<AuthState> {
         normalized.contains('pending') || normalized.contains('not active');
 
     return (mentionsEmail && asksForConfirmation) || isPendingAccount;
-  }
-
-  Future<String> _requestConfirmationCode(String email) async {
-    try {
-      return await _resendConfirmationUseCase(email: email);
-    } catch (_) {
-      return 'Account created. Use resend code if the verification email does not arrive.';
-    }
   }
 }

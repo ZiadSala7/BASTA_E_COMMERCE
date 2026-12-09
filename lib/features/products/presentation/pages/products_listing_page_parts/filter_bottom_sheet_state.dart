@@ -9,8 +9,10 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
   @override
   void initState() {
     super.initState();
-    _minPrice = widget.currentMinPrice;
-    _maxPrice = widget.currentMaxPrice;
+    final ceiling = widget.priceCeiling;
+    _minPrice = PriceFilterRange.clampToSlider(widget.currentMinPrice, ceiling);
+    _maxPrice = PriceFilterRange.clampToSlider(widget.currentMaxPrice, ceiling);
+    if (_minPrice > _maxPrice) _minPrice = 0;
     _sortBy = widget.currentSortBy;
     _showOnlySales = widget.showOnlySales;
   }
@@ -56,14 +58,32 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                     padding: EdgeInsets.zero,
                   ),
                   const SizedBox(height: 12),
+                  // The chosen range stays visible, not only while dragging.
+                  Row(
+                    children: [
+                      Text(
+                        l10n.formatPrice(_minPrice.round(), 0),
+                        key: const ValueKey('price-filter-min'),
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                      ),
+                      const Spacer(),
+                      Text(
+                        l10n.formatPrice(_maxPrice.round(), 0),
+                        key: const ValueKey('price-filter-max'),
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
                   RangeSlider(
                     values: RangeValues(_minPrice, _maxPrice),
                     min: 0,
-                    max: 10000,
-                    divisions: 20,
+                    max: widget.priceCeiling,
+                    divisions: PriceFilterRange.divisionsFor(
+                      widget.priceCeiling,
+                    ),
                     labels: RangeLabels(
-                      l10n.formatPrice(_minPrice.toInt(), 0),
-                      l10n.formatPrice(_maxPrice.toInt(), 0),
+                      l10n.formatPrice(_minPrice.round(), 0),
+                      l10n.formatPrice(_maxPrice.round(), 0),
                     ),
                     onChanged: (values) {
                       setState(() {
@@ -112,7 +132,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
             child: ElevatedButton(
               onPressed: () => widget.onApplyFilters(
                 _minPrice,
-                _maxPrice,
+                PriceFilterRange.maxFromSlider(_maxPrice, widget.priceCeiling),
                 _sortBy,
                 _showOnlySales,
               ),

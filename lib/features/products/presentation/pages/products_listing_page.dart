@@ -20,6 +20,7 @@ import '../../../cart/domain/usecases/add_cart_item_usecase.dart';
 import '../../../favorites/domain/services/favorites_controller.dart';
 import '../../../home/domain/entities/home_product_entity.dart';
 import '../../../home/domain/usecases/get_home_products_usecase.dart';
+import '../models/price_filter_range.dart';
 import 'product_detail_page.dart';
 
 part 'products_listing_page_parts/active_filters_bar.dart';

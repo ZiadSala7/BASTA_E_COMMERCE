@@ -11,7 +11,9 @@ class ProductReviewModel extends ProductReviewEntity {
 
   factory ProductReviewModel.fromJson(Map<String, dynamic> json) {
     final user = _asMap(json['user'] ?? json['customer'] ?? json['author']);
+    // The API sends `customerName` (APP-14); the others are older shapes.
     final name =
+        json['customerName'] ??
         json['authorName'] ??
         json['userName'] ??
         json['name'] ??
@@ -20,7 +22,8 @@ class ProductReviewModel extends ProductReviewEntity {
 
     return ProductReviewModel(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
-      authorName: _text(name, fallback: 'Customer'),
+      // Empty when the API has no name: the screen shows "عميل"/"Customer".
+      authorName: _text(name),
       rating: _number(json['rating'] ?? json['stars'], fallback: 0),
       comment: _text(
         json['comment'] ?? json['review'] ?? json['message'] ?? json['body'],

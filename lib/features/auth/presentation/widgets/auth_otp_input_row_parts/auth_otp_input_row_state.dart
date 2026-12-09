@@ -36,9 +36,6 @@ class _AuthOtpInputRowState extends State<AuthOtpInputRow> {
     final theme = Theme.of(context);
     final inputTheme = theme.inputDecorationTheme;
     final code = _controller.text;
-    final isRtlOtp =
-        Localizations.localeOf(context).languageCode == 'ar' ||
-        Directionality.of(context) == TextDirection.rtl;
 
     return Semantics(
       textField: true,
@@ -76,46 +73,50 @@ class _AuthOtpInputRowState extends State<AuthOtpInputRow> {
                 ),
               ),
             ),
-            Row(
-              textDirection: isRtlOtp ? TextDirection.rtl : TextDirection.ltr,
-              children: List.generate(_codeLength, (index) {
-                final digit = index < code.length ? code[index] : '';
-                final isActive = _focusNode.hasFocus && index == code.length;
-                final isFilled = digit.isNotEmpty;
+            // Codes read left to right in Arabic too (APP-4): the boxes fill
+            // from the left, like the code in the email.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                children: List.generate(_codeLength, (index) {
+                  final digit = index < code.length ? code[index] : '';
+                  final isActive = _focusNode.hasFocus && index == code.length;
+                  final isFilled = digit.isNotEmpty;
 
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      end: index == _codeLength - 1 ? 0 : 12,
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      height: 58,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: inputTheme.fillColor,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isActive || isFilled
-                              ? theme.colorScheme.primary
-                              : const Color(0xFFE1E3EC),
-                          width: isActive ? 1.8 : 1,
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        end: index == _codeLength - 1 ? 0 : 12,
+                      ),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        height: 58,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: inputTheme.fillColor,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isActive || isFilled
+                                ? theme.colorScheme.primary
+                                : const Color(0xFFE1E3EC),
+                            width: isActive ? 1.8 : 1,
+                          ),
+                        ),
+                        child: Text(
+                          digit,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 24,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onSurface,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        digit,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 24,
-                          height: 1,
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
+              ),
             ),
           ],
         ),

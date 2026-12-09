@@ -50,6 +50,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
         textCapitalization: widget.textCapitalization,
         obscureText: widget.obscureText && _isObscured,
         validator: widget.validator,
+        inputFormatters: widget.inputFormatters,
         decoration: InputDecoration(
           hintText: widget.hintText,
           hintStyle: inputTheme.hintStyle,

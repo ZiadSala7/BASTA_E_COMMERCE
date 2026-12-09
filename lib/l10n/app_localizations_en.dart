@@ -123,13 +123,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetPasswordSubtitle =>
-      'Paste the token from your email and choose a new password.';
+      'Enter the 6-digit code we sent to your email and choose a new password.';
 
   @override
-  String get resetTokenHint => 'Reset token';
+  String get resetTokenHint => 'Reset code (6 digits)';
 
   @override
-  String get resetTokenRequired => 'Reset token is required';
+  String get resetTokenRequired => 'Please enter the 6-digit code';
 
   @override
   String get resetPasswordButton => 'Reset password';
@@ -286,4 +286,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get referralCodeHint => 'Referral code (optional)';
+
+  @override
+  String resetCodeSentTo(String email) {
+    return 'The code was sent to $email';
+  }
+
+  @override
+  String get registrationCodeSent =>
+      'We sent a verification code to your email.';
+
+  @override
+  String get googleSignInCancelled => 'Google sign-in was cancelled.';
+
+  @override
+  String get googleSignInFailed =>
+      'Could not sign in with Google. Please try again.';
+
+  @override
+  String get editProfileSubtitle =>
+      'Update your name, phone number, or email address';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get profileUpdated => 'Profile updated successfully';
+
+  @override
+  String get roleCustomer => 'Customer';
+
+  @override
+  String get roleVendor => 'Vendor';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Enter your current password, then choose a new one.';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmNewPassword => 'Confirm new password';
+
+  @override
+  String get currentPasswordRequired => 'Please enter your current password';
+
+  @override
+  String get newPasswordSameAsCurrent =>
+      'The new password must be different from the current one';
+
+  @override
+  String get passwordChanged => 'Password changed successfully.';
+
+  @override
+  String get noProfileChanges => 'No profile changes to save';
+
+  @override
+  String get nameTooShort => 'Name must be at least 2 characters';
+
+  @override
+  String get variantSize => 'Size';
+
+  @override
+  String get variantColor => 'Color';
+
+  @override
+  String get variantWeight => 'Weight';
+
+  @override
+  String get variantOptionsTitle => 'Options';
+
+  @override
+  String variantOptionNumber(String number) {
+    return 'Option $number';
+  }
+
+  @override
+  String get chooseOptionsTitle => 'Choose an option';
+
+  @override
+  String get addToCartAction => 'Add to cart';
+
+  @override
+  String get soldOut => 'Sold out';
+
+  @override
+  String get noReviewsYet => 'No reviews yet';
+
+  @override
+  String reviewsCount(String count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get customerFallbackName => 'Customer';
+
+  @override
+  String get reviewCommentRequired =>
+      'Please write a comment about the product';
+
+  @override
+  String get rateProduct => 'Rate product';
+
+  @override
+  String get priceRange => 'Price range';
+
+  @override
+  String priceFrom(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String get governorateLabel => 'Governorate';
+
+  @override
+  String get governorateRequired => 'Please choose the governorate';
+
+  @override
+  String get governorateFeeHint =>
+      'The delivery fee depends on the governorate.';
+
+  @override
+  String get chooseOnMapOptional => 'Pin the location on the map (optional)';
+
+  @override
+  String get locationPinned => 'Location pinned';
+
+  @override
+  String get removePin => 'Remove pin';
+
+  @override
+  String get invalidJordanPhone =>
+      'Enter a Jordanian mobile number, e.g. 0791234567';
+
+  @override
+  String get postalCodeOptional => 'Postal code (optional)';
+
+  @override
+  String get phoneOptionalForAddress =>
+      'Phone number for this address (optional)';
 }

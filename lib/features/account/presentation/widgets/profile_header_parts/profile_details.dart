@@ -57,10 +57,28 @@ class _ProfileDetails extends StatelessWidget {
             if (phone.isNotEmpty)
               ProfileInfoChip(icon: Icons.phone_outlined, label: phone),
             if (role.isNotEmpty)
-              ProfileInfoChip(icon: Icons.badge_outlined, label: role),
+              ProfileInfoChip(
+                icon: Icons.badge_outlined,
+                label: _roleLabel(AppLocalizations.of(context)!, role),
+              ),
           ],
         ),
       ],
     );
+  }
+
+  /// The role in the app's language (APP-19), never the raw API value.
+  static String _roleLabel(AppLocalizations l10n, String role) {
+    switch (role.trim().toUpperCase()) {
+      case 'CUSTOMER':
+        return l10n.roleCustomer;
+      case 'VENDOR':
+        return l10n.roleVendor;
+      case 'ADMIN':
+      case 'SUPER_ADMIN':
+        return l10n.roleAdmin;
+      default:
+        return role;
+    }
   }
 }

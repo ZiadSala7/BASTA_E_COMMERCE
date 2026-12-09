@@ -1,6 +1,7 @@
 import '../../../../core/utils/currency_helper.dart';
 import '../../data/models/product_model.dart';
 import '../../domain/entities/product_entity.dart';
+import 'product_variant_options.dart';
 
 class ProductDetailArgs {
   final String id;
@@ -265,15 +266,16 @@ class ProductDetailArgs {
     return 'In Stock';
   }
 
-  ProductVariantEntity? get defaultVariant {
-    if (variants.isEmpty) return null;
-    if (defaultVariantId != null && defaultVariantId!.isNotEmpty) {
-      for (final v in variants) {
-        if (v.id == defaultVariantId) return v;
-      }
-    }
-    return variants.first;
-  }
+  /// The variant selected when the page opens (U1): the server's
+  /// `defaultVariantId` (cheapest in stock), else the cheapest in stock.
+  ProductVariantEntity? get defaultVariant => ProductVariantOptions.defaultOf(
+    variants,
+    defaultVariantId: defaultVariantId,
+  );
+
+  /// More than one variant: the customer must choose before adding to the
+  /// cart from a product card (APP-6).
+  bool get needsVariantChoice => variants.length > 1;
 
   List<String> get availableSizes {
     final sizes = <String>{};

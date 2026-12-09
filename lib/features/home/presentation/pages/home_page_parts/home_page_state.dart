@@ -80,6 +80,7 @@ class _HomePageState extends State<HomePage> {
       compareAtPriceNum: product.compareAtPrice,
       imageUrl: product.imageUrl,
       discountLabel: _discountLabel(product),
+      variantCount: product.variantCount,
     );
   }
 
@@ -294,27 +295,7 @@ class _HomePageState extends State<HomePage> {
                               title: _selectedCategoryName,
                             ),
                           ),
-                          onProductTap: (product) => context.push(
-                            AppRoutes.productDetail,
-                            extra: ProductDetailArgs(
-                              id: product.id,
-                              slug: product.slug,
-                              title: product.title,
-                              price: product.price,
-                              unitPrice:
-                                  product.unitPrice ??
-                                  CurrencyHelper.parse(product.price),
-                              oldPrice: product.oldPrice,
-                              compareAtPrice:
-                                  product.compareAtPriceNum ??
-                                  (product.oldPrice != null
-                                      ? CurrencyHelper.parse(product.oldPrice)
-                                      : null),
-                              imageUrl: product.imageUrl,
-                              discountBadge: product.discountLabel,
-                              reviewCount: product.reviewCount,
-                            ),
-                          ),
+                          onProductTap: _openProduct,
                           onAddToCart: _addProductToCart,
                         ),
                         if (saleProducts.isNotEmpty) ...[
@@ -337,27 +318,7 @@ class _HomePageState extends State<HomePage> {
                                 title: _selectedCategoryName,
                               ),
                             ),
-                            onProductTap: (product) => context.push(
-                              AppRoutes.productDetail,
-                              extra: ProductDetailArgs(
-                                id: product.id,
-                                slug: product.slug,
-                                title: product.title,
-                                price: product.price,
-                                unitPrice:
-                                    product.unitPrice ??
-                                    CurrencyHelper.parse(product.price),
-                                oldPrice: product.oldPrice,
-                                compareAtPrice:
-                                    product.compareAtPriceNum ??
-                                    (product.oldPrice != null
-                                        ? CurrencyHelper.parse(product.oldPrice)
-                                        : null),
-                                imageUrl: product.imageUrl,
-                                discountBadge: product.discountLabel,
-                                reviewCount: product.reviewCount,
-                              ),
-                            ),
+                            onProductTap: _openProduct,
                             onAddToCart: _addProductToCart,
                           ),
                         ],
@@ -411,8 +372,44 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void _openProduct(HomeFeaturedProduct product) {
+    context.push(
+      AppRoutes.productDetail,
+      extra: ProductDetailArgs(
+        id: product.id,
+        slug: product.slug,
+        title: product.title,
+        price: product.price,
+        unitPrice: product.unitPrice ?? CurrencyHelper.parse(product.price),
+        oldPrice: product.oldPrice,
+        compareAtPrice:
+            product.compareAtPriceNum ??
+            (product.oldPrice != null
+                ? CurrencyHelper.parse(product.oldPrice)
+                : null),
+        imageUrl: product.imageUrl,
+        discountBadge: product.discountLabel,
+        reviewCount: product.reviewCount,
+      ),
+    );
+  }
+
   Future<void> _addProductToCart(HomeFeaturedProduct product) async {
     if (_addingProductIds.contains(product.id)) return;
+
+    // Several sizes/options: the customer chooses on the product page
+    // instead of the server silently picking one (APP-6).
+    if (product.variantCount > 1) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.chooseOptionsTitle),
+          ),
+        );
+      _openProduct(product);
+      return;
+    }
 
     setState(() => _addingProductIds.add(product.id));
     try {

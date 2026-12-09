@@ -11,3 +11,4 @@ import '../../../auth/presentation/cubits/auth_cubit.dart';
 part 'edit_profile_sheet_parts/edit_profile_sheet.dart';
 part 'edit_profile_sheet_parts/edit_profile_sheet_state.dart';
 part 'edit_profile_sheet_parts/profile_field.dart';
+part 'edit_profile_sheet_parts/change_password_sheet.dart';

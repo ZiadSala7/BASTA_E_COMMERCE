@@ -121,13 +121,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetPasswordSubtitle =>
-      'الصق الرمز المرسل إلى بريدك الإلكتروني واختر كلمة مرور جديدة.';
+      'أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى بريدك الإلكتروني، ثم اختر كلمة مرور جديدة.';
 
   @override
-  String get resetTokenHint => 'رمز إعادة التعيين';
+  String get resetTokenHint => 'رمز إعادة التعيين (6 أرقام)';
 
   @override
-  String get resetTokenRequired => 'يرجى إدخال رمز إعادة التعيين';
+  String get resetTokenRequired => 'يرجى إدخال الرمز المكوّن من 6 أرقام';
 
   @override
   String get resetPasswordButton => 'إعادة تعيين كلمة المرور';
@@ -284,4 +284,148 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get referralCodeHint => 'رمز الدعوة (اختياري)';
+
+  @override
+  String resetCodeSentTo(String email) {
+    return 'أرسلنا الرمز إلى $email';
+  }
+
+  @override
+  String get registrationCodeSent => 'أرسلنا رمز التحقق إلى بريدك الإلكتروني.';
+
+  @override
+  String get googleSignInCancelled => 'تم إلغاء تسجيل الدخول عبر Google.';
+
+  @override
+  String get googleSignInFailed =>
+      'تعذّر تسجيل الدخول عبر Google. حاول مرة أخرى.';
+
+  @override
+  String get editProfileSubtitle =>
+      'عدّل اسمك أو رقم هاتفك أو بريدك الإلكتروني';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي بنجاح';
+
+  @override
+  String get roleCustomer => 'عميل';
+
+  @override
+  String get roleVendor => 'تاجر';
+
+  @override
+  String get roleAdmin => 'مدير';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get changePasswordSubtitle =>
+      'أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة.';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get confirmNewPassword => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get currentPasswordRequired => 'يرجى إدخال كلمة المرور الحالية';
+
+  @override
+  String get newPasswordSameAsCurrent =>
+      'يجب أن تختلف كلمة المرور الجديدة عن الحالية';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور بنجاح.';
+
+  @override
+  String get noProfileChanges => 'لا توجد تغييرات لحفظها';
+
+  @override
+  String get nameTooShort => 'يجب أن يتكون الاسم من حرفين على الأقل';
+
+  @override
+  String get variantSize => 'المقاس';
+
+  @override
+  String get variantColor => 'اللون';
+
+  @override
+  String get variantWeight => 'الوزن';
+
+  @override
+  String get variantOptionsTitle => 'الخيارات';
+
+  @override
+  String variantOptionNumber(String number) {
+    return 'خيار $number';
+  }
+
+  @override
+  String get chooseOptionsTitle => 'اختر الخيار المناسب';
+
+  @override
+  String get addToCartAction => 'أضف للسلة';
+
+  @override
+  String get soldOut => 'نفذت الكمية';
+
+  @override
+  String get noReviewsYet => 'لا توجد تقييمات بعد';
+
+  @override
+  String reviewsCount(String count) {
+    return '$count تقييم';
+  }
+
+  @override
+  String get customerFallbackName => 'عميل';
+
+  @override
+  String get reviewCommentRequired => 'اكتب تعليقك عن المنتج';
+
+  @override
+  String get rateProduct => 'قيّم المنتج';
+
+  @override
+  String get priceRange => 'نطاق السعر';
+
+  @override
+  String priceFrom(String price) {
+    return 'من $price';
+  }
+
+  @override
+  String get governorateLabel => 'المحافظة';
+
+  @override
+  String get governorateRequired => 'يرجى اختيار المحافظة';
+
+  @override
+  String get governorateFeeHint => 'رسوم التوصيل تعتمد على المحافظة.';
+
+  @override
+  String get chooseOnMapOptional => 'تحديد الموقع على الخريطة (اختياري)';
+
+  @override
+  String get locationPinned => 'تم تحديد الموقع';
+
+  @override
+  String get removePin => 'إزالة الموقع';
+
+  @override
+  String get invalidJordanPhone => 'أدخل رقم هاتف أردني صحيح، مثل 0791234567';
+
+  @override
+  String get postalCodeOptional => 'الرمز البريدي (اختياري)';
+
+  @override
+  String get phoneOptionalForAddress => 'رقم الهاتف لهذا العنوان (اختياري)';
 }

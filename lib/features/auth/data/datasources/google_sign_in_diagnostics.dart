@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../../core/utils/app_strings.dart';
+
 abstract final class GoogleSignInDiagnostics {
   static bool isAccountReauthFailure(GoogleSignInException error) {
     final description = (error.description ?? '').toLowerCase();
@@ -9,23 +11,26 @@ abstract final class GoogleSignInDiagnostics {
         description.contains('account reauth failed');
   }
 
+  /// What the customer sees, in the app's language (APP-2). The technical
+  /// reason (package name / SHA-1, Google's own description) only goes to
+  /// the debug log.
   static String messageFor(GoogleSignInException error) {
+    final strings = appStrings();
+    if (error.code == GoogleSignInExceptionCode.canceled &&
+        !isAccountReauthFailure(error)) {
+      return strings.googleSignInCancelled;
+    }
     if (isAccountReauthFailure(error)) {
-      return 'Google could not authenticate this app. Verify the Android '
-          'package name and signing SHA-1 in Firebase, then try again.';
+      log(
+        'Google could not authenticate this app. Verify the Android package '
+        'name and signing SHA-1 in Firebase.',
+      );
     }
-
-    if (error.code == GoogleSignInExceptionCode.canceled) {
-      return 'Google sign-in was cancelled.';
-    }
-
-    final description = error.description;
-    if (description != null && description.isNotEmpty) {
-      return description;
-    }
-
-    return 'Google sign-in failed.';
+    return strings.googleSignInFailed;
   }
+
+  /// Any other failure of the Google/Firebase step, in the app's language.
+  static String failedMessage() => appStrings().googleSignInFailed;
 
   static void log(String message, [Map<String, Object?>? data]) {
     if (!kDebugMode) return;

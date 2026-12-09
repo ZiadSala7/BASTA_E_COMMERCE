@@ -165,6 +165,13 @@ const Map<String, String> _arabicServerMessages = {
   'password changed successfully': 'تم تغيير كلمة المرور بنجاح.',
   'email confirmed successfully. your account is now active':
       'تم تأكيد البريد الإلكتروني وتفعيل حسابك.',
+  'invalid email or password': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+  'profile updated successfully': 'تم تحديث الملف الشخصي بنجاح.',
+  'profile updated. please check your new email to verify the address before logging in again':
+      'تم تحديث الملف الشخصي. أكّد بريدك الإلكتروني الجديد قبل تسجيل الدخول مرة أخرى.',
+  // Reviews.
+  'you have already reviewed this product. you cannot submit multiple reviews':
+      'لقد قيّمت هذا المنتج من قبل، ولا يمكن إضافة أكثر من تقييم.',
   // Orders.
   'you cannot cancel this order after it has shipped':
       'لا يمكن إلغاء الطلب بعد شحنه.',
@@ -193,6 +200,13 @@ const Map<String, String> _arabicServerMessages = {
   'postal code is required': 'الرمز البريدي مطلوب.',
 };
 
+// "Shipping is not available for the selected area: Cora. Please update
+// your address." (also for a governorate that is switched off).
+final RegExp _shippingUnavailablePattern = RegExp(
+  r'^shipping is not available for the selected area: (.+?)\. please update your address\.?$',
+  caseSensitive: false,
+);
+
 final RegExp _minimumSpendPattern = RegExp(
   r'^you must spend at least ([\d.]+) jod on eligible items to use this coupon\.?$',
 );
@@ -206,6 +220,12 @@ String localizedServerMessage(String message) {
   final key = text.toLowerCase().replaceFirst(RegExp(r'\.$'), '');
   final arabic = _arabicServerMessages[key];
   if (arabic != null) return arabic;
+
+  final area = _shippingUnavailablePattern.firstMatch(text);
+  if (area != null) {
+    final name = area.group(1);
+    return 'التوصيل غير متاح حالياً إلى "$name". اختر محافظة أخرى أو عدّل العنوان.';
+  }
 
   final minimum = _minimumSpendPattern.firstMatch(text.toLowerCase());
   if (minimum != null) {

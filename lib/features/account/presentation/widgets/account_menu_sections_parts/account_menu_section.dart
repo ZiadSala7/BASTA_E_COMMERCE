@@ -2,8 +2,13 @@ part of '../account_menu_sections.dart';
 
 class AccountMenuSection extends StatelessWidget {
   final VoidCallback? onEditProfile;
+  final VoidCallback? onChangePassword;
 
-  const AccountMenuSection({super.key, this.onEditProfile});
+  const AccountMenuSection({
+    super.key,
+    this.onEditProfile,
+    this.onChangePassword,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +21,14 @@ class AccountMenuSection extends StatelessWidget {
           title: l10n.editAccount,
           onTap: onEditProfile,
         ),
+        if (onChangePassword != null) ...[
+          const AccountDivider(),
+          AccountMenuItem(
+            icon: Icons.lock_reset_outlined,
+            title: l10n.changePassword,
+            onTap: onChangePassword,
+          ),
+        ],
         const AccountDivider(),
         AccountMenuItem(
           icon: Icons.shopping_bag_outlined,

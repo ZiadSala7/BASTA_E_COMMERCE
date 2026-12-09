@@ -13,6 +13,7 @@ class HomeProductModel extends HomeProductEntity {
     super.storeName,
     super.storeSlug,
     super.createdAt,
+    super.variantCount,
   });
 
   factory HomeProductModel.fromJson(Map<String, dynamic> json) {
@@ -33,6 +34,9 @@ class HomeProductModel extends HomeProductEntity {
       storeName: _nullableText(json['storeName'] ?? json['store_name']),
       storeSlug: _nullableText(json['storeSlug'] ?? json['store_slug']),
       createdAt: _dateFromJson(json['createdAt'] ?? json['created_at']),
+      variantCount: json['variants'] is List
+          ? (json['variants'] as List).length
+          : 0,
     );
   }
 

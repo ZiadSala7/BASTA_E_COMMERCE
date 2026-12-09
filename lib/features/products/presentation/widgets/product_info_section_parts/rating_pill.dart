@@ -7,7 +7,7 @@ class _RatingPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = _label();
+    final label = _label(AppLocalizations.of(context)!);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -34,12 +34,16 @@ class _RatingPill extends StatelessWidget {
     );
   }
 
-  String _label() {
+  /// In the app's language (APP-7); "no reviews" only when there are none.
+  String _label(AppLocalizations l10n) {
     final rating = product.rating;
     final reviews = product.reviewCount;
-    if (rating == null && reviews == null) return 'No reviews yet';
-    if (rating == null) return '$reviews reviews';
-    if (reviews == null) return rating.toStringAsFixed(1);
-    return '${rating.toStringAsFixed(1)} ($reviews)';
+    final hasReviews = reviews != null && reviews > 0;
+    if ((rating == null || rating <= 0) && !hasReviews) {
+      return l10n.noReviewsYet;
+    }
+    if (rating == null || rating <= 0) return l10n.reviewsCount('$reviews');
+    if (!hasReviews) return rating.toStringAsFixed(1);
+    return '${rating.toStringAsFixed(1)} · ${l10n.reviewsCount('$reviews')}';
   }
 }

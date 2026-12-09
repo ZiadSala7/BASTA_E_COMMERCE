@@ -19,7 +19,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   String _searchQuery = '';
   String _sortBy = 'newest';
   double _minPrice = 0;
-  double _maxPrice = 10000;
+  double _maxPrice = PriceFilterRange.noLimit;
   bool _showOnlySales = false;
   bool _isLoadingInitial = true;
   bool _isLoadingMore = false;
@@ -445,6 +445,20 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   Future<void> _addProductToCart(HomeProductEntity product) async {
     if (_addingProductIds.contains(product.id)) return;
 
+    // Several sizes/options: the customer chooses on the product page
+    // instead of the server silently picking one (APP-6).
+    if (product.needsVariantChoice) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.chooseOptionsTitle),
+          ),
+        );
+      context.push(AppRoutes.productDetail, extra: _detailArgs(product));
+      return;
+    }
+
     setState(() => _addingProductIds.add(product.id));
     try {
       await _addCartItem(productId: product.id, quantity: 1);
@@ -494,6 +508,9 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       builder: (context) => _FilterBottomSheet(
         currentMinPrice: _minPrice,
         currentMaxPrice: _maxPrice,
+        priceCeiling: PriceFilterRange.ceilingFor(
+          _products.map((product) => product.price),
+        ),
         currentSortBy: _sortBy,
         showOnlySales: _showOnlySales,
         onApplyFilters: (minPrice, maxPrice, sortBy, showOnlySales) {
@@ -518,7 +535,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       _searchController.clear();
       _sortBy = 'newest';
       _minPrice = 0;
-      _maxPrice = 10000;
+      _maxPrice = PriceFilterRange.noLimit;
       _showOnlySales = false;
     });
     if (hadSearch) {

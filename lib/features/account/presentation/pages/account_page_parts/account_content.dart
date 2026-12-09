@@ -41,6 +41,7 @@ class _AccountContent extends StatelessWidget {
                     const SizedBox(height: 16),
                     AccountMenuSection(
                       onEditProfile: () => _openEditProfileSheet(context, user),
+                      onChangePassword: () => _openChangePasswordSheet(context),
                     ),
                     const SizedBox(height: 16),
                     const AccountSupportSection(),
@@ -90,15 +91,16 @@ class _AccountContent extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.pick(
-                ar: 'Profile updated successfully',
-                en: 'Profile updated successfully',
-              ),
-            ),
-          ),
+          SnackBar(content: Text(AppLocalizations.of(context)!.profileUpdated)),
         );
+    }
+
+    if (state is AuthPasswordChanged) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(state.message)));
+      // Back to the signed-in state, so the header shows the user again.
+      context.read<AuthCubit>().getCurrentUser();
     }
 
     if (state is AuthProfileEmailVerificationRequired) {
@@ -147,6 +149,24 @@ class _AccountContent extends StatelessWidget {
       builder: (_) => BlocProvider.value(
         value: authCubit,
         child: EditProfileSheet(user: user),
+      ),
+    );
+  }
+
+  void _openChangePasswordSheet(BuildContext context) {
+    final authCubit = context.read<AuthCubit>();
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => BlocProvider.value(
+        value: authCubit,
+        child: const ChangePasswordSheet(),
       ),
     );
   }

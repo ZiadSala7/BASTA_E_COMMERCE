@@ -74,7 +74,7 @@ class _RegisterPageState extends State<RegisterPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                state.message ?? 'Check your email for the verification code.',
+                state.message ?? localizations.registrationCodeSent,
               ),
             ),
           );

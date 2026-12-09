@@ -305,19 +305,19 @@ abstract class AppLocalizations {
   /// No description provided for @resetPasswordSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Paste the token from your email and choose a new password.'**
+  /// **'Enter the 6-digit code we sent to your email and choose a new password.'**
   String get resetPasswordSubtitle;
 
   /// No description provided for @resetTokenHint.
   ///
   /// In en, this message translates to:
-  /// **'Reset token'**
+  /// **'Reset code (6 digits)'**
   String get resetTokenHint;
 
   /// No description provided for @resetTokenRequired.
   ///
   /// In en, this message translates to:
-  /// **'Reset token is required'**
+  /// **'Please enter the 6-digit code'**
   String get resetTokenRequired;
 
   /// No description provided for @resetPasswordButton.
@@ -619,6 +619,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Referral code (optional)'**
   String get referralCodeHint;
+
+  /// No description provided for @resetCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'The code was sent to {email}'**
+  String resetCodeSentTo(String email);
+
+  /// No description provided for @registrationCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification code to your email.'**
+  String get registrationCodeSent;
+
+  /// No description provided for @googleSignInCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in was cancelled.'**
+  String get googleSignInCancelled;
+
+  /// No description provided for @googleSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in with Google. Please try again.'**
+  String get googleSignInFailed;
+
+  /// No description provided for @editProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your name, phone number, or email address'**
+  String get editProfileSubtitle;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully'**
+  String get profileUpdated;
+
+  /// No description provided for @roleCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get roleCustomer;
+
+  /// No description provided for @roleVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor'**
+  String get roleVendor;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password, then choose a new one.'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @currentPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your current password'**
+  String get currentPasswordRequired;
+
+  /// No description provided for @newPasswordSameAsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be different from the current one'**
+  String get newPasswordSameAsCurrent;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed successfully.'**
+  String get passwordChanged;
+
+  /// No description provided for @noProfileChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile changes to save'**
+  String get noProfileChanges;
+
+  /// No description provided for @nameTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at least 2 characters'**
+  String get nameTooShort;
+
+  /// No description provided for @variantSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get variantSize;
+
+  /// No description provided for @variantColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get variantColor;
+
+  /// No description provided for @variantWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get variantWeight;
+
+  /// No description provided for @variantOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get variantOptionsTitle;
+
+  /// No description provided for @variantOptionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {number}'**
+  String variantOptionNumber(String number);
+
+  /// No description provided for @chooseOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an option'**
+  String get chooseOptionsTitle;
+
+  /// No description provided for @addToCartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to cart'**
+  String get addToCartAction;
+
+  /// No description provided for @soldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get soldOut;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noReviewsYet;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCount(String count);
+
+  /// No description provided for @customerFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerFallbackName;
+
+  /// No description provided for @reviewCommentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a comment about the product'**
+  String get reviewCommentRequired;
+
+  /// No description provided for @rateProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate product'**
+  String get rateProduct;
+
+  /// No description provided for @priceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Price range'**
+  String get priceRange;
+
+  /// No description provided for @priceFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String priceFrom(String price);
+
+  /// No description provided for @governorateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Governorate'**
+  String get governorateLabel;
+
+  /// No description provided for @governorateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose the governorate'**
+  String get governorateRequired;
+
+  /// No description provided for @governorateFeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery fee depends on the governorate.'**
+  String get governorateFeeHint;
+
+  /// No description provided for @chooseOnMapOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin the location on the map (optional)'**
+  String get chooseOnMapOptional;
+
+  /// No description provided for @locationPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Location pinned'**
+  String get locationPinned;
+
+  /// No description provided for @removePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove pin'**
+  String get removePin;
+
+  /// No description provided for @invalidJordanPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Jordanian mobile number, e.g. 0791234567'**
+  String get invalidJordanPhone;
+
+  /// No description provided for @postalCodeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code (optional)'**
+  String get postalCodeOptional;
+
+  /// No description provided for @phoneOptionalForAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number for this address (optional)'**
+  String get phoneOptionalForAddress;
 }
 
 class _AppLocalizationsDelegate

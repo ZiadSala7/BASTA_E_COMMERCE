@@ -1,3 +1,4 @@
+import 'package:busta/core/utils/app_strings.dart';
 import 'package:busta/features/auth/data/datasources/google_sign_in_diagnostics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -11,9 +12,10 @@ void main() {
       );
 
       expect(GoogleSignInDiagnostics.isAccountReauthFailure(error), isTrue);
+      // APP-2: the customer sees a plain message in the app language; the SHA-1 hint is debug-log only.
       expect(
         GoogleSignInDiagnostics.messageFor(error),
-        contains('signing SHA-1 in Firebase'),
+        appStrings().googleSignInFailed,
       );
     });
 
@@ -26,11 +28,11 @@ void main() {
       expect(GoogleSignInDiagnostics.isAccountReauthFailure(error), isFalse);
       expect(
         GoogleSignInDiagnostics.messageFor(error),
-        'Google sign-in was cancelled.',
+        appStrings().googleSignInCancelled,
       );
     });
 
-    test('preserves useful errors from other Google sign-in failures', () {
+    test('other Google sign-in failures show the general message, not the technical one', () {
       const error = GoogleSignInException(
         code: GoogleSignInExceptionCode.clientConfigurationError,
         description: 'serverClientId is missing.',
@@ -39,7 +41,7 @@ void main() {
       expect(GoogleSignInDiagnostics.isAccountReauthFailure(error), isFalse);
       expect(
         GoogleSignInDiagnostics.messageFor(error),
-        'serverClientId is missing.',
+        appStrings().googleSignInFailed,
       );
     });
   });
