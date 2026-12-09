@@ -66,22 +66,40 @@ class _ImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 58, color: colorScheme.onSurfaceVariant),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: GoogleFonts.cairo(
-              fontSize: 13,
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
+    // Fits any box: in a small thumbnail only an icon sized to the box,
+    // in the large image the icon and the label (no "OVERFLOWED" stripes).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = constraints.biggest.shortestSide;
+        final small = side.isFinite && side < 140;
+        final iconSize = small ? (side * 0.45).clamp(12.0, 58.0) : 58.0;
+        final iconWidget = Icon(
+          icon,
+          size: iconSize,
+          color: colorScheme.onSurfaceVariant,
+        );
+        if (small) return Center(child: iconWidget);
+        return Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                iconWidget,
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
