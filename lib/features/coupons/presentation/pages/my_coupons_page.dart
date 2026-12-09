@@ -130,9 +130,7 @@ class _MyCouponsViewState extends State<_MyCouponsView> {
                 onRefresh: () => context.read<CouponsCubit>().getMyCoupons(
                   showLoading: false,
                 ),
-                child: EmptyCouponsView(
-                  onRefresh: () => context.read<CouponsCubit>().getMyCoupons(),
-                ),
+                child: const EmptyCouponsView(),
               );
             }
 

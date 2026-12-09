@@ -7,7 +7,7 @@ class HomeBannerModel extends HomeBannerEntity {
     required super.title,
     required super.imageUrl,
     super.targetUrl,
-    super.buttonText = 'تسوق الآن',
+    super.buttonText = '',
   });
 
   factory HomeBannerModel.fromJson(Map<String, dynamic> json) {
@@ -24,8 +24,8 @@ class HomeBannerModel extends HomeBannerEntity {
             json['targetUrl'] ??
             json['target_url'],
       ),
-      buttonText: (json['buttonText'] ?? json['button_text'] ?? 'تسوق الآن')
-          .toString(),
+      // Empty = the card shows "Shop now" in the app language (APP-20).
+      buttonText: (json['buttonText'] ?? json['button_text'] ?? '').toString(),
     );
   }
 

@@ -21,11 +21,7 @@ class HomeAdBanner {
     return HomeAdBanner(
       id: (json['id'] ?? '').toString(),
       title: (json['title'] ?? json['name'] ?? '').toString(),
-      buttonText:
-          (json['button_text'] ??
-                  json['buttonText'] ??
-                  '\u062a\u0633\u0648\u0642 \u0627\u0644\u0622\u0646')
-              .toString(),
+      buttonText: (json['button_text'] ?? json['buttonText'] ?? '').toString(),
       imageUrl: (json['image_url'] ?? json['imageUrl'] ?? '').toString(),
       targetUrl:
           (json['target_url'] ??

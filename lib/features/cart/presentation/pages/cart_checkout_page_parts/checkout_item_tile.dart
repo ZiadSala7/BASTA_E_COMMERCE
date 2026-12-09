@@ -9,6 +9,15 @@ class _CheckoutItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final variant = (item.attributes ?? const {}).entries
+        .where((e) => '${e.value}'.trim().isNotEmpty)
+        .map((e) => '${e.key}: ${e.value}')
+        .join(' · ');
+    final quantity = l10n.pick(
+      ar: 'الكمية: ${item.quantity}',
+      en: 'Qty: ${item.quantity}',
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -43,7 +52,9 @@ class _CheckoutItemTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    hasStockIssue ? 'Out of stock' : 'Qty ${item.quantity}',
+                    hasStockIssue
+                        ? l10n.pick(ar: 'غير متوفر', en: 'Out of stock')
+                        : (variant.isEmpty ? quantity : '$variant · $quantity'),
                     style: GoogleFonts.cairo(
                       color: hasStockIssue
                           ? const Color(0xFFE53935)

@@ -13,6 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/app_notification_entity.dart';
 import '../../domain/repositories/notifications_repository.dart';
 import '../../domain/services/notifications_controller.dart';
+import '../../../../core/utils/app_strings.dart';
 
 class NotificationDetailsPage extends StatefulWidget {
   final AppNotificationEntity notification;
@@ -490,7 +491,11 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
     final hour = local.hour > 12
         ? local.hour - 12
         : (local.hour == 0 ? 12 : local.hour);
-    final period = local.hour >= 12 ? 'م' : 'ص';
+    // APP-20: AM/PM in the app language.
+    final period = appStrings().pick(
+      ar: local.hour >= 12 ? 'م' : 'ص',
+      en: local.hour >= 12 ? 'PM' : 'AM',
+    );
     final minute = local.minute.toString().padLeft(2, '0');
     return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} $hour:$minute $period';
   }

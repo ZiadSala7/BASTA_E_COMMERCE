@@ -6,6 +6,15 @@ class _AdBannerCard extends StatelessWidget {
 
   const _AdBannerCard({required this.banner, this.onTap});
 
+  // APP-24: a banner without a link has nothing to open, so no button.
+  bool get _hasLink => banner.targetUrl?.trim().isNotEmpty ?? false;
+
+  String _buttonText(BuildContext context) {
+    final text = banner.buttonText.trim();
+    if (text.isNotEmpty) return text;
+    return AppLocalizations.of(context)!.pick(ar: 'تسوق الآن', en: 'Shop now');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -80,56 +89,57 @@ class _AdBannerCard extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            SizedBox(height: compact ? 8 : 12),
-                            Align(
-                              alignment: AlignmentDirectional.bottomEnd,
-                              child: IntrinsicWidth(
-                                child: Container(
-                                  height: compact ? 32 : 40,
-                                  constraints: BoxConstraints(
-                                    minWidth: compact ? 96 : 118,
-                                  ),
-                                  padding: EdgeInsetsDirectional.symmetric(
-                                    horizontal: compact ? 14 : 18,
-                                  ),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(999),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.14),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          banner.buttonText,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.cairo(
-                                            color: AppColors.primaryDark,
-                                            fontSize: compact ? 11 : 13,
-                                            fontWeight: FontWeight.w800,
+                            if (_hasLink) SizedBox(height: compact ? 8 : 12),
+                            if (_hasLink)
+                              Align(
+                                alignment: AlignmentDirectional.bottomEnd,
+                                child: IntrinsicWidth(
+                                  child: Container(
+                                    height: compact ? 32 : 40,
+                                    constraints: BoxConstraints(
+                                      minWidth: compact ? 96 : 118,
+                                    ),
+                                    padding: EdgeInsetsDirectional.symmetric(
+                                      horizontal: compact ? 14 : 18,
+                                    ),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(999),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.14),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            _buttonText(context),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.cairo(
+                                              color: AppColors.primaryDark,
+                                              fontSize: compact ? 11 : 13,
+                                              fontWeight: FontWeight.w800,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: compact ? 14 : 16,
-                                        color: AppColors.primaryDark,
-                                      ),
-                                    ],
+                                        const SizedBox(width: 6),
+                                        Icon(
+                                          Icons.arrow_forward_rounded,
+                                          size: compact ? 14 : 16,
+                                          color: AppColors.primaryDark,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),

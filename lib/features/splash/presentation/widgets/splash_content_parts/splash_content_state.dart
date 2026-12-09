@@ -166,7 +166,10 @@ class _SplashContentState extends State<SplashContent>
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'تجربة تسوق فريدة وسريعة',
+                              appStrings().pick(
+                                ar: 'تجربة تسوق فريدة وسريعة',
+                                en: 'A fast, one-of-a-kind shopping experience',
+                              ),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.cairo(
                                 fontSize: 13.5,
@@ -206,7 +209,10 @@ class _SplashContentState extends State<SplashContent>
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'تسوق آمن وموثوق • الإصدار 1.0',
+                      appStrings().pick(
+                        ar: 'تسوق آمن وموثوق • الإصدار 1.0',
+                        en: 'Safe, trusted shopping • Version 1.0',
+                      ),
                       style: GoogleFonts.cairo(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,

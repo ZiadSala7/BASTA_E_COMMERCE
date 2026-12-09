@@ -160,11 +160,14 @@ class _HomePageState extends State<HomePage> {
       switch (segments.first) {
         case 'products':
         case 'product':
+        case 'productDetails':
           if (!mounted) return;
           context.push(AppRoutes.productDetail, extra: slug);
           return;
         case 'stores':
         case 'store':
+        case 'productByStore':
+        case 'storeProfile':
           if (!mounted) return;
           context.push(
             AppRoutes.products,
@@ -173,6 +176,7 @@ class _HomePageState extends State<HomePage> {
           return;
         case 'categories':
         case 'category':
+        case 'productByCategory':
           if (!mounted) return;
           context.push(
             AppRoutes.products,

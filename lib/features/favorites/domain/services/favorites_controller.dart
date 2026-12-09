@@ -13,6 +13,7 @@ class FavoritesController extends ChangeNotifier {
   final Set<String> _updatingProductIds = <String>{};
   final List<HomeProductEntity> _favoriteProducts = <HomeProductEntity>[];
   bool _isRefreshing = false;
+  bool _hasLoaded = false;
   Object? _lastError;
 
   Set<String> get favoriteProductIds => Set.unmodifiable(_favoriteProductIds);
@@ -20,6 +21,9 @@ class FavoritesController extends ChangeNotifier {
   List<HomeProductEntity> get favoriteProducts =>
       List.unmodifiable(_favoriteProducts);
   bool get isRefreshing => _isRefreshing;
+
+  /// True once the list was read from the server (the count is then live).
+  bool get hasLoaded => _hasLoaded;
 
   /// Why the last [refresh] failed, or null if it succeeded.
   Object? get lastError => _lastError;
@@ -48,6 +52,7 @@ class FavoritesController extends ChangeNotifier {
         ..clear()
         ..addAll(products);
       _lastError = null;
+      _hasLoaded = true;
       notifyListeners();
     } catch (error) {
       _lastError = error;

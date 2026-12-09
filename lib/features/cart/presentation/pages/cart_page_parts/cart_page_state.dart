@@ -130,8 +130,12 @@ class _CartPageState extends State<CartPage> {
                             en: 'Cart items',
                           ),
                           subtitle: l10n.pick(
-                            ar: '${localizedItems.length} منتجات جاهزة للطلب',
-                            en: '${localizedItems.length} products ready for checkout',
+                            ar: localizedItems.length == 1
+                                ? 'منتج واحد جاهز للطلب'
+                                : '${localizedItems.length} منتجات جاهزة للطلب',
+                            en: localizedItems.length == 1
+                                ? '1 product ready for checkout'
+                                : '${localizedItems.length} products ready for checkout',
                           ),
                         ),
                         const SizedBox(height: 12),

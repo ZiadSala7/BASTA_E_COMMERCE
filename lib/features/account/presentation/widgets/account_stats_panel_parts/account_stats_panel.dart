@@ -5,8 +5,25 @@ class AccountStatsPanel extends StatelessWidget {
 
   const AccountStatsPanel({super.key, this.stats});
 
+  // APP-21: follow the favorites the customer adds/removes in this session.
+  String _favoritesCount() {
+    if (sl.isRegistered<FavoritesController>()) {
+      final favorites = sl<FavoritesController>();
+      if (favorites.hasLoaded) return '${favorites.favoriteProductIds.length}';
+    }
+    return '${stats?.favoritesCount ?? 0}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!sl.isRegistered<FavoritesController>()) return _build(context);
+    return AnimatedBuilder(
+      animation: sl<FavoritesController>(),
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -48,7 +65,7 @@ class AccountStatsPanel extends StatelessWidget {
             child: _AccountStat(
               icon: Icons.favorite_border_rounded,
               label: l10n.favorites,
-              value: '${stats?.favoritesCount ?? 0}',
+              value: _favoritesCount(),
               onTap: () => context.push(AppRoutes.favorites),
             ),
           ),

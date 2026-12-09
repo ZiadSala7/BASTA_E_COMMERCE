@@ -17,6 +17,7 @@ import '../../domain/entities/order_entity.dart';
 import '../../domain/repositories/orders_repository.dart';
 import 'invoice_preview_page.dart';
 import '../widgets/orders_status.dart';
+import '../../../../core/utils/app_strings.dart';
 
 class OrderDetailsPage extends StatefulWidget {
   final String orderId;
@@ -1169,7 +1170,11 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     final hour = local.hour > 12
         ? local.hour - 12
         : (local.hour == 0 ? 12 : local.hour);
-    final period = local.hour >= 12 ? 'م' : 'ص';
+    // APP-20: AM/PM in the app language.
+    final period = appStrings().pick(
+      ar: local.hour >= 12 ? 'م' : 'ص',
+      en: local.hour >= 12 ? 'PM' : 'AM',
+    );
     final minute = local.minute.toString().padLeft(2, '0');
     return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}  $hour:$minute $period';
   }

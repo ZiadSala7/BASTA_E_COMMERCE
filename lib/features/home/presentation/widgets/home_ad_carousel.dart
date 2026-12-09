@@ -5,7 +5,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/extensions/app_localizations_x.dart';
 import '../../../../core/utils/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 
 part 'home_ad_carousel_parts/home_ad_carousel.dart';
 part 'home_ad_carousel_parts/home_ad_carousel_state.dart';

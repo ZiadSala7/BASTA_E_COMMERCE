@@ -57,8 +57,12 @@ class _CartHeader extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       l10n.pick(
-                        ar: '$itemCount عناصر في السلة',
-                        en: '$itemCount items in your cart',
+                        ar: itemCount == 1
+                            ? 'عنصر واحد في السلة'
+                            : '$itemCount عناصر في السلة',
+                        en: itemCount == 1
+                            ? '1 item in your cart'
+                            : '$itemCount items in your cart',
                       ),
                       textAlign: TextAlign.start,
                       style: GoogleFonts.cairo(
