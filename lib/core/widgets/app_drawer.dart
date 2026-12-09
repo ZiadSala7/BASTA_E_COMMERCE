@@ -543,7 +543,11 @@ class _DrawerItem extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 19),
+                child: Icon(
+                  icon,
+                  color: AppColors.onDarkAccent(context),
+                  size: 19,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -652,7 +656,11 @@ class _ToggleDrawerItem extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 19),
+                child: Icon(
+                  icon,
+                  color: AppColors.onDarkAccent(context),
+                  size: 19,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(

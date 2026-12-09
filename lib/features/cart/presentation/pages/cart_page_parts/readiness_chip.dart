@@ -15,8 +15,8 @@ class _ReadinessChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return SizedBox(
-      height: 68,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 68),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(

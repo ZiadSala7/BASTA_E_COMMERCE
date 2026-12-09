@@ -226,13 +226,20 @@ class ProductInfoSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (displayPrice.isNotEmpty)
-                    Text(
-                      displayPrice,
-                      style: GoogleFonts.cairo(
-                        fontSize: 26,
-                        height: 1.1,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.primaryFor(context),
+                    // Shrinks instead of pushing the row off a narrow screen.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          displayPrice,
+                          style: GoogleFonts.cairo(
+                            fontSize: 26,
+                            height: 1.1,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primaryFor(context),
+                          ),
+                        ),
                       ),
                     ),
                   const SizedBox(width: 10),
@@ -413,24 +420,30 @@ class ProductInfoSection extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: badges.map((b) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                b['icon'] as IconData,
-                size: 20,
-                color: AppColors.primaryFor(context),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                b['title'] as String,
-                style: GoogleFonts.cairo(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurfaceVariant,
+          // Equal share each, so the four labels wrap instead of overflowing.
+          return Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  b['icon'] as IconData,
+                  size: 20,
+                  color: AppColors.primaryFor(context),
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  b['title'] as String,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           );
         }).toList(),
       ),

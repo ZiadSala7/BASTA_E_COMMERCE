@@ -6,9 +6,8 @@ import '../datasources/shipping_remote_datasource.dart';
 class ShippingRepositoryImpl implements ShippingRepository {
   final ShippingRemoteDataSource _remoteDataSource;
 
-  ShippingRepositoryImpl({
-    required ShippingRemoteDataSource remoteDataSource,
-  }) : _remoteDataSource = remoteDataSource;
+  ShippingRepositoryImpl({required ShippingRemoteDataSource remoteDataSource})
+    : _remoteDataSource = remoteDataSource;
 
   @override
   Future<ShippingRateEntity> calculateShipping({

@@ -4,6 +4,19 @@ abstract class AppColors {
   static Color primaryFor(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkPrimary : primary;
 
+  /// Brand blue for TEXT, ICONS and LINES. The blue is unreadable on the dark
+  /// background, so in dark mode they are white.
+  static Color onDarkAccent(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? Colors.white : primary;
+
+  /// [color] for text/icons, or white in dark mode when [color] is too dark
+  /// to read on the dark background (e.g. the brand blue in an accent list).
+  static Color readable(BuildContext context, Color color) =>
+      Theme.of(context).brightness == Brightness.dark &&
+          color.computeLuminance() < 0.15
+      ? Colors.white
+      : color;
+
   static const primary = Color(0xFF1800AD);
   static const primaryDark = Color(0xFF1800AD);
   static const darkPrimary = Color(0xFFA69BFF);

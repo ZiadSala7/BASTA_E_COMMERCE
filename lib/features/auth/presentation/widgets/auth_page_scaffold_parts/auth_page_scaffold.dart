@@ -47,12 +47,14 @@ class AuthPageScaffold extends StatelessWidget {
                                         fallbackLocation: AppRoutes.login,
                                       ),
                                       customBorder: const CircleBorder(),
-                                      child: const SizedBox(
+                                      child: SizedBox(
                                         width: 42,
                                         height: 42,
                                         child: Icon(
                                           Icons.arrow_back_rounded,
-                                          color: AppColors.primary,
+                                          color: AppColors.onDarkAccent(
+                                            context,
+                                          ),
                                           size: 22,
                                         ),
                                       ),

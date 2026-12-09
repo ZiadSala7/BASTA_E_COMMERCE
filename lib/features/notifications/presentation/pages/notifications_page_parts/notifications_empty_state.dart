@@ -19,7 +19,7 @@ class _NotificationsEmptyState extends StatelessWidget {
         children: [
           Icon(
             Icons.notifications_none_rounded,
-            color: AppColors.primary.withOpacity(0.8),
+            color: AppColors.onDarkAccent(context).withOpacity(0.8),
             size: 38,
           ),
           const SizedBox(height: 10),

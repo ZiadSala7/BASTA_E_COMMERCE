@@ -69,7 +69,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                   ),
                   child: IconTheme(
                     data: IconThemeData(
-                      color: AppColors.primary,
+                      color: AppColors.onDarkAccent(context),
                       size: ResponsiveUtils.getResponsiveSize(context, 21),
                     ),
                     child: widget.prefixIcon!,
@@ -95,7 +95,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
               ResponsiveUtils.getResponsiveSize(context, 18),
             ),
             borderSide: BorderSide(
-              color: AppColors.primary,
+              color: AppColors.onDarkAccent(context),
               width: ResponsiveUtils.getResponsiveSize(context, 1.3),
             ),
           ),

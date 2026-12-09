@@ -9,12 +9,15 @@ class _RatingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = _label(AppLocalizations.of(context)!);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: isDark ? const Color(0x26F59E0B) : const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(
+          color: isDark ? const Color(0x66F59E0B) : const Color(0xFFFDE68A),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -26,7 +29,7 @@ class _RatingPill extends StatelessWidget {
             style: GoogleFonts.cairo(
               fontSize: 12.5,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF92400E),
+              color: isDark ? const Color(0xFFFCD34D) : const Color(0xFF92400E),
             ),
           ),
         ],

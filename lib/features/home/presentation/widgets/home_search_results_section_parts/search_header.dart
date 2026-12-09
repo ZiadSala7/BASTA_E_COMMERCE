@@ -14,13 +14,15 @@ class _SearchHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primary.withOpacity(0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withOpacity(0.12)),
+        border: Border.all(
+          color: AppColors.onDarkAccent(context).withOpacity(0.12),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            const Icon(Icons.search_rounded, color: AppColors.primary),
+            Icon(Icons.search_rounded, color: AppColors.onDarkAccent(context)),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

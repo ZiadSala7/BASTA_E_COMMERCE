@@ -248,7 +248,7 @@ class _NotificationDetailsPageState extends State<NotificationDetailsPage> {
                           ),
                         ),
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onDarkAccent(context),
                           backgroundColor: AppColors.primary.withValues(
                             alpha: 0.08,
                           ),

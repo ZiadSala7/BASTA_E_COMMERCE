@@ -123,7 +123,9 @@ class _AdBannerCard extends StatelessWidget {
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.cairo(
-                                              color: AppColors.primaryDark,
+                                              color: AppColors.onDarkAccent(
+                                                context,
+                                              ),
                                               fontSize: compact ? 11 : 13,
                                               fontWeight: FontWeight.w800,
                                             ),
@@ -133,7 +135,9 @@ class _AdBannerCard extends StatelessWidget {
                                         Icon(
                                           Icons.arrow_forward_rounded,
                                           size: compact ? 14 : 16,
-                                          color: AppColors.primaryDark,
+                                          color: AppColors.onDarkAccent(
+                                            context,
+                                          ),
                                         ),
                                       ],
                                     ),

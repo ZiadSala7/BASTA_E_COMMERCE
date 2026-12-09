@@ -24,11 +24,11 @@ class _AccountStat extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          height: 86,
+          constraints: const BoxConstraints(minHeight: 86),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Column(
             children: [
-              Icon(icon, color: AppColors.primary, size: 21),
+              Icon(icon, color: AppColors.onDarkAccent(context), size: 21),
               const SizedBox(height: 7),
               Text(
                 value,

@@ -39,9 +39,9 @@ class _AddressCard extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.location_on_outlined,
-              color: AppColors.primary,
+              color: AppColors.onDarkAccent(context),
             ),
           ),
           const SizedBox(width: 12),

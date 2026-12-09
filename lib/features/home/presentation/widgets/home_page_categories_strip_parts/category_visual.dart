@@ -7,7 +7,11 @@ class _CategoryVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = Icon(data.icon, color: data.accent, size: 25);
+    final icon = Icon(
+      data.icon,
+      color: AppColors.readable(context, data.accent),
+      size: 25,
+    );
     final imageUrl = data.imageUrl;
 
     return Container(

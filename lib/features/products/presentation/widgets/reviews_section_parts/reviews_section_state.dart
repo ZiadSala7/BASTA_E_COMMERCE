@@ -76,52 +76,64 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                 child: Text(
                   '${reviews.length}',
                   style: GoogleFonts.cairo(
-                    color: AppColors.primary,
+                    color: AppColors.onDarkAccent(context),
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              InkWell(
-                onTap: () => setState(() => _showComposer = !_showComposer),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _showComposer
-                        ? colorScheme.surfaceContainerHighest
-                        : AppColors.primary.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.3),
+              // Shrinks with the title on narrow phones / large fonts.
+              Flexible(
+                child: InkWell(
+                  onTap: () => setState(() => _showComposer = !_showComposer),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _showComposer
-                            ? Icons.close_rounded
-                            : Icons.rate_review_outlined,
-                        size: 14,
-                        color: AppColors.primary,
+                    decoration: BoxDecoration(
+                      color: _showComposer
+                          ? colorScheme.surfaceContainerHighest
+                          : AppColors.primary.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.onDarkAccent(
+                          context,
+                        ).withValues(alpha: 0.3),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _showComposer
-                            ? l10n.pick(ar: 'إلغاء', en: 'Cancel')
-                            : l10n.pick(ar: 'أضف تقييمك', en: 'Write Review'),
-                        style: GoogleFonts.cairo(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _showComposer
+                              ? Icons.close_rounded
+                              : Icons.rate_review_outlined,
+                          size: 14,
+                          color: AppColors.onDarkAccent(context),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            _showComposer
+                                ? l10n.pick(ar: 'إلغاء', en: 'Cancel')
+                                : l10n.pick(
+                                    ar: 'أضف تقييمك',
+                                    en: 'Write Review',
+                                  ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.onDarkAccent(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -11,7 +11,8 @@ class _EditBadge extends StatelessWidget {
       end: 0,
       bottom: 8,
       child: Material(
-        color: AppColors.accent,
+        // Darker than the accent so the white pencil stays readable.
+        color: const Color(0xFFD9480F),
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onPressed,

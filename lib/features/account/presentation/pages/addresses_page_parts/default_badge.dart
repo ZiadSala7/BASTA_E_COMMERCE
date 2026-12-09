@@ -16,7 +16,7 @@ class _DefaultBadge extends StatelessWidget {
       child: Text(
         label,
         style: GoogleFonts.cairo(
-          color: AppColors.primary,
+          color: AppColors.onDarkAccent(context),
           fontSize: 11,
           fontWeight: FontWeight.w900,
         ),

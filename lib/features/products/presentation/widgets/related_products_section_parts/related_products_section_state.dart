@@ -40,10 +40,10 @@ class _RelatedProductsSectionState extends State<RelatedProductsSection> {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.auto_awesome_rounded,
               size: 18,
-              color: AppColors.primary,
+              color: AppColors.onDarkAccent(context),
             ),
             const SizedBox(width: 8),
             Text(

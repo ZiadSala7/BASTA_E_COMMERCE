@@ -58,7 +58,10 @@ class _ProductImage extends StatelessWidget {
               child: Text(
                 item.badge,
                 style: GoogleFonts.cairo(
-                  color: Colors.white,
+                  // Readable on a light badge (dark mode) as well.
+                  color: item.accent.computeLuminance() > 0.35
+                      ? const Color(0xFF101116)
+                      : Colors.white,
                   fontSize: 9,
                   fontWeight: FontWeight.w900,
                   height: 1,

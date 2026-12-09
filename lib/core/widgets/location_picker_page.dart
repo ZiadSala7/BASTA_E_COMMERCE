@@ -281,7 +281,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
           IgnorePointer(
             child: Icon(
               Icons.add_location_alt_rounded,
-              color: AppColors.primary.withValues(alpha: 0.9),
+              color: AppColors.onDarkAccent(context).withValues(alpha: 0.9),
               size: 36,
             ),
           ),
@@ -305,9 +305,9 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.touch_app_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.onDarkAccent(context),
                     ),
                     const SizedBox(width: 10),
                     Expanded(

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:busta/core/theme/app_theme.dart';
 import 'package:busta/core/cache/cache_helper.dart';
 import 'package:busta/core/di/service_locator.dart';
 import 'package:busta/features/auth/data/datasources/firebase_social_auth_datasource.dart';
@@ -153,6 +154,9 @@ Future<GoRouter> pumpPage(
   Widget page, {
   Locale locale = const Locale('ar'),
   Size screen = phone,
+  // When set, the app's real light/dark theme is used (layout matrix tests).
+  ThemeMode? themeMode,
+  double textScale = 1.0,
 }) async {
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = screen * 3;
@@ -171,6 +175,17 @@ Future<GoRouter> pumpPage(
     MaterialApp.router(
       routerConfig: router,
       locale: locale,
+      theme: themeMode == null ? null : AppTheme.light(locale),
+      darkTheme: themeMode == null ? null : AppTheme.dark(locale),
+      themeMode: themeMode ?? ThemeMode.light,
+      builder: textScale == 1.0
+          ? null
+          : (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     ),

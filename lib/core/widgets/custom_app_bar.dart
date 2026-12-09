@@ -494,9 +494,9 @@ class _AppSearchField extends StatelessWidget {
             fontSize: 13,
             fontWeight: FontWeight.w400,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
-            color: AppColors.primary,
+            color: AppColors.onDarkAccent(context),
             size: 21,
           ),
           suffixIcon: IconButton(
@@ -504,9 +504,9 @@ class _AppSearchField extends StatelessWidget {
             tooltip: AppLocalizations.of(
               context,
             )!.pick(ar: 'تصفية', en: 'Filter'),
-            icon: const Icon(
+            icon: Icon(
               Icons.tune_rounded,
-              color: AppColors.primary,
+              color: AppColors.onDarkAccent(context),
               size: 22,
             ),
           ),

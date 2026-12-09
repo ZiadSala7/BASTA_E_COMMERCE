@@ -95,7 +95,7 @@ class _CategoryTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(
                   color: isSelected
-                      ? data.accent
+                      ? AppColors.readable(context, data.accent)
                       : colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,

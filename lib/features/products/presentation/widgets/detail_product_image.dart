@@ -70,7 +70,7 @@ class _ImagePlaceholder extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 58, color: colorScheme.outline),
+          Icon(icon, size: 58, color: colorScheme.onSurfaceVariant),
           const SizedBox(height: 8),
           Text(
             label,

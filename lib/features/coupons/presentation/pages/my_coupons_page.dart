@@ -222,7 +222,9 @@ class _MyCouponsViewState extends State<_MyCouponsView> {
                               onPressed: () => InviteFriendsShare.show(context),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
-                                foregroundColor: AppColors.primary,
+                                foregroundColor: AppColors.onDarkAccent(
+                                  context,
+                                ),
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,

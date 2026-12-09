@@ -102,7 +102,7 @@ class _CartCheckoutSummary extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
-                          color: AppColors.primary,
+                          color: AppColors.onDarkAccent(context),
                           fontSize: 24,
                           fontWeight: FontWeight.w900,
                           height: 1,

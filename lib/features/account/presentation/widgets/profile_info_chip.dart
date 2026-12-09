@@ -21,12 +21,14 @@ class ProfileInfoChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primary.withOpacity(0.08),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.primary.withOpacity(0.12)),
+        border: Border.all(
+          color: AppColors.onDarkAccent(context).withOpacity(0.12),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: AppColors.primary),
+          Icon(icon, size: 15, color: AppColors.onDarkAccent(context)),
           const SizedBox(width: 6),
           Flexible(
             child: Text(

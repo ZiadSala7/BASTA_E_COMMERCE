@@ -76,7 +76,7 @@ class _PaymentTile extends StatelessWidget {
               selected ? Icons.radio_button_checked : Icons.radio_button_off,
               color: selected
                   ? AppColors.primaryFor(context)
-                  : colorScheme.outline,
+                  : colorScheme.onSurfaceVariant,
             ),
           ],
         ),
