@@ -14,6 +14,7 @@ class HomeProductModel extends HomeProductEntity {
     super.storeSlug,
     super.createdAt,
     super.variantCount,
+    super.hasPriceRange,
   });
 
   factory HomeProductModel.fromJson(Map<String, dynamic> json) {
@@ -21,15 +22,24 @@ class HomeProductModel extends HomeProductEntity {
       id: (json['id'] ?? json['_id'] ?? '').toString(),
       slug: (json['slug'] ?? '').toString(),
       name: (json['name'] ?? json['title'] ?? '').toString(),
-      price: _numberFromJson(json['price']),
-      compareAtPrice: activeCompareAtPrice(
-        _numberFromJson(
-          json['compareAtPrice'] ??
-              json['compare_at_price'] ??
-              json['oldPrice'],
-        ),
-        json['discountEndDate'] ?? json['discount_end_date'],
-      ),
+      price: json['hasPriceRange'] == true
+          ? _numberFromJson(json['minPrice']) ??
+                serverActivePrice(json, _numberFromJson(json['price']))
+          : serverActivePrice(json, _numberFromJson(json['price'])),
+      hasPriceRange: json['hasPriceRange'] == true,
+      compareAtPrice: json['hasPriceRange'] == true
+          ? null
+          : serverCompareAtPrice(
+              json,
+              activeCompareAtPrice(
+                _numberFromJson(
+                  json['compareAtPrice'] ??
+                      json['compare_at_price'] ??
+                      json['oldPrice'],
+                ),
+                json['discountEndDate'] ?? json['discount_end_date'],
+              ),
+            ),
       imageUrl: _imageUrlFromJson(json),
       storeName: _nullableText(json['storeName'] ?? json['store_name']),
       storeSlug: _nullableText(json['storeSlug'] ?? json['store_slug']),

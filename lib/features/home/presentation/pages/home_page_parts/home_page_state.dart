@@ -77,7 +77,12 @@ class _HomePageState extends State<HomePage> {
       id: product.id,
       slug: product.slug,
       title: product.name,
-      price: _formatPrice(product.price),
+      price: product.hasPriceRange
+          ? AppLocalizations.of(context)!.pick(
+              ar: 'من ${_formatPrice(product.price)}',
+              en: 'From ${_formatPrice(product.price)}',
+            )
+          : _formatPrice(product.price),
       unitPrice: product.price,
       oldPrice: product.compareAtPrice == null
           ? null

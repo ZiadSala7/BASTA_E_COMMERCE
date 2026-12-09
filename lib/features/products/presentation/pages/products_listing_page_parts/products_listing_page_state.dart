@@ -317,7 +317,12 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
               return ProductCard(
                 id: product.id,
                 title: product.name,
-                price: _formatPrice(product.price, l10n),
+                price: product.hasPriceRange
+                    ? l10n.pick(
+                        ar: 'من ${_formatPrice(product.price, l10n)}',
+                        en: 'From ${_formatPrice(product.price, l10n)}',
+                      )
+                    : _formatPrice(product.price, l10n),
                 oldPrice: product.compareAtPrice == null
                     ? null
                     : _formatPrice(product.compareAtPrice, l10n),

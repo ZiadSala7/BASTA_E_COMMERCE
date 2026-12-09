@@ -37,14 +37,17 @@ class ProductVariantModel extends ProductVariantEntity {
       productId:
           json['productId']?.toString() ?? json['product_id']?.toString(),
       attributes: attributes,
-      price: price,
-      compareAtPrice: activeCompareAtPrice(
-        _numberFromJson(
-          json['compareAtPrice'] ??
-              json['compare_at_price'] ??
-              json['oldPrice'],
+      price: serverActivePrice(json, price) ?? price,
+      compareAtPrice: serverCompareAtPrice(
+        json,
+        activeCompareAtPrice(
+          _numberFromJson(
+            json['compareAtPrice'] ??
+                json['compare_at_price'] ??
+                json['oldPrice'],
+          ),
+          json['discountEndDate'] ?? json['discount_end_date'],
         ),
-        json['discountEndDate'] ?? json['discount_end_date'],
       ),
       discountEndDate:
           json['discountEndDate']?.toString() ??
@@ -192,8 +195,8 @@ class ProductModel extends ProductEntity {
     }
 
     var price = _numberFromJson(
-      payload['price'] ??
-          payload['activePrice'] ??
+      payload['activePrice'] ??
+          payload['price'] ??
           payload['basePrice'] ??
           payload['unitPrice'] ??
           payload['unit_price'] ??
@@ -203,14 +206,17 @@ class ProductModel extends ProductEntity {
     final basePrice = _numberFromJson(
       payload['basePrice'] ?? payload['base_price'] ?? payload['price'],
     );
-    var compareAtPrice = activeCompareAtPrice(
-      _numberFromJson(
-        payload['compareAtPrice'] ??
-            payload['compare_at_price'] ??
-            payload['oldPrice'] ??
-            payload['originalPrice'],
+    var compareAtPrice = serverCompareAtPrice(
+      payload,
+      activeCompareAtPrice(
+        _numberFromJson(
+          payload['compareAtPrice'] ??
+              payload['compare_at_price'] ??
+              payload['oldPrice'] ??
+              payload['originalPrice'],
+        ),
+        payload['discountEndDate'] ?? payload['discount_end_date'],
       ),
-      payload['discountEndDate'] ?? payload['discount_end_date'],
     );
 
     // Fallback: If price is null or <= 0, extract from variants

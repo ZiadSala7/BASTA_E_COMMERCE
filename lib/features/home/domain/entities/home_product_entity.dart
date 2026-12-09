@@ -16,6 +16,10 @@ class HomeProductEntity {
   /// one, the customer must choose on the product page (APP-6).
   final int variantCount;
 
+  /// The variants cost different amounts: [price] is the cheapest and the
+  /// card says "from" (U1 / V-34).
+  final bool hasPriceRange;
+
   const HomeProductEntity({
     required this.id,
     this.slug = '',
@@ -27,6 +31,7 @@ class HomeProductEntity {
     this.storeSlug,
     this.createdAt,
     this.variantCount = 0,
+    this.hasPriceRange = false,
   });
 
   bool get needsVariantChoice => variantCount > 1;
