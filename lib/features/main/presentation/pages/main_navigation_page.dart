@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/utils/app_events.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/widgets/app_drawer.dart';
 import '../../../account/presentation/pages/account_page.dart';

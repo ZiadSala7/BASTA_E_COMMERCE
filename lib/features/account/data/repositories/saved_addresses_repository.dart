@@ -114,7 +114,11 @@ class SavedAddressesRepository {
       streetAddress: text('streetAddress'),
       city: text('city'),
       state: text('state'),
-      postalCode: text('postalCode'),
+      postalCode:
+          text('postalCode') == SavedAddressModel.defaultPostalCode &&
+              (local?.postalCode.trim().isEmpty ?? true)
+          ? ''
+          : text('postalCode'),
       country: text('country'),
       phone: local?.phone ?? '',
       latitude: local?.latitude ?? 0,

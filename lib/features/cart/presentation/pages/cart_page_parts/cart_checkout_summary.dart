@@ -56,11 +56,14 @@ class _CartCheckoutSummary extends StatelessWidget {
               label: l10n.pick(ar: 'المجموع الفرعي', en: 'Subtotal'),
               value: _money(subtotal, context),
             ),
-            // const SizedBox(height: 6),
-            // _SummaryRow(
-            //   label: l10n.pick(ar: 'الشحن', en: 'Shipping'),
-            //   value: _money(shipping, context),
-            // ),
+            // APP-17: the total includes shipping, so show it.
+            if (shipping > 0) ...[
+              const SizedBox(height: 6),
+              _SummaryRow(
+                label: l10n.pick(ar: 'الشحن', en: 'Shipping'),
+                value: _money(shipping, context),
+              ),
+            ],
             if (code != null || discount > 0) ...[
               const SizedBox(height: 6),
               // Same wording as the checkout page's totals panel.

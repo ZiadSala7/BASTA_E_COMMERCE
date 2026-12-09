@@ -50,7 +50,8 @@ class _AddressesPageState extends State<AddressesPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _AddressEditorSheet(address: address),
+      builder: (_) =>
+          _AddressEditorSheet(address: address, isFirst: _addresses.isEmpty),
     );
 
     if (result == null || !mounted) return;

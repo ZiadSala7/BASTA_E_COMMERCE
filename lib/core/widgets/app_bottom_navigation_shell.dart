@@ -48,7 +48,7 @@ class AppBottomNavigationShell extends StatelessWidget {
                     builder: (context, _) => HomeBottomNavBar(
                       currentIndex: _selectedIndex(location),
                       cartItemCount: cartBadgeController.itemCount,
-                      onTap: _navigateToTab,
+                      onTap: (index) => _navigateToTab(index, location),
                     ),
                   ),
               ],
@@ -91,6 +91,7 @@ class AppBottomNavigationShell extends StatelessWidget {
       return 3;
     }
     if (normalized == AppRoutes.account ||
+        normalized == AppRoutes.favorites || // APP-21
         normalized == AppRoutes.addresses ||
         normalized == AppRoutes.inviteFriends ||
         normalized == AppRoutes.privacyPolicy ||
@@ -102,7 +103,7 @@ class AppBottomNavigationShell extends StatelessWidget {
     return 0;
   }
 
-  void _navigateToTab(int index) {
+  void _navigateToTab(int index, String current) {
     final location = switch (index) {
       0 => AppRoutes.mainNavigation,
       1 => AppRoutes.coupons,
@@ -111,6 +112,13 @@ class AppBottomNavigationShell extends StatelessWidget {
       4 => AppRoutes.account,
       _ => throw RangeError.index(index, const [0, 1, 2, 3, 4]),
     };
-    router.go(location);
+    // APP-15: from a page opened inside the app, keep it underneath so
+    // Android Back returns to it instead of closing the app.
+    final currentPath = Uri.tryParse(current)?.path ?? current;
+    if (index == 0 || currentPath == location) {
+      router.go(location);
+    } else {
+      router.push(location);
+    }
   }
 }

@@ -1,7 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/account/presentation/pages/account_page.dart';
+import '../widgets/app_drawer.dart';
 import '../../features/account/presentation/pages/addresses_page.dart';
 import '../../features/account/presentation/pages/drawer_info_page.dart';
 import '../../features/account/presentation/pages/invite_friends_page.dart';
@@ -204,7 +206,15 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.account,
-        builder: (context, state) => const AccountPage(),
+        // APP-15: opened outside the main tabs, so it brings its own drawer.
+        builder: (context, state) => Scaffold(
+          drawer: const AppDrawer(),
+          body: Builder(
+            builder: (context) => AccountPage(
+              onMenuPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.favorites,

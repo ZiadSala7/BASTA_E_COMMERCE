@@ -6,6 +6,7 @@ class _MainNavigationPageState extends State<MainNavigationPage>
   late final CartBadgeController _cartBadgeController;
   late final NotificationsController _notificationsController;
   int _currentIndex = 0;
+  bool _drawerOpen = false;
 
   late final List<Widget> _pages;
 
@@ -54,9 +55,26 @@ class _MainNavigationPageState extends State<MainNavigationPage>
 
   @override
   Widget build(BuildContext context) {
+    // APP-15: Back closes the drawer, then goes to the Home tab, then leaves.
+    return PopScope(
+      canPop: !_drawerOpen && _currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_drawerOpen) {
+          _scaffoldKey.currentState?.closeDrawer();
+        } else if (_currentIndex != 0) {
+          setState(() => _currentIndex = 0);
+        }
+      },
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
       drawer: const AppDrawer(),
+      onDrawerChanged: (open) => setState(() => _drawerOpen = open),
       body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: AnimatedBuilder(
         animation: _cartBadgeController,
@@ -65,6 +83,10 @@ class _MainNavigationPageState extends State<MainNavigationPage>
             currentIndex: _currentIndex,
             cartItemCount: _cartBadgeController.itemCount,
             onTap: (index) {
+              // APP-12: the orders tab is kept alive; reload it when it is opened.
+              if (index == 2 && _currentIndex != 2) {
+                AppEvents.notifyOrdersChanged();
+              }
               setState(() {
                 _currentIndex = index;
               });

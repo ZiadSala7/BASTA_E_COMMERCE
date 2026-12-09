@@ -8,6 +8,7 @@ class _AddressTextField extends StatelessWidget {
     this.minLines = 1,
     this.keyboardType,
     this.requiredField = true,
+    this.validator,
   });
 
   final TextEditingController controller;
@@ -16,6 +17,9 @@ class _AddressTextField extends StatelessWidget {
   final int minLines;
   final TextInputType? keyboardType;
   final bool requiredField;
+
+  /// Extra check, run when the field is not empty.
+  final String? Function(String value)? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -36,9 +40,12 @@ class _AddressTextField extends StatelessWidget {
                     en: 'This field is required',
                   );
                 }
-                return null;
+                return validator?.call(value.trim());
               }
-            : null,
+            : (value) {
+                final text = value?.trim() ?? '';
+                return text.isEmpty ? null : validator?.call(text);
+              },
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,

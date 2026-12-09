@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/extensions/app_localizations_x.dart';
+import '../../../../core/utils/app_events.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/widgets/common/custom_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -35,7 +36,18 @@ class _OrdersPageState extends State<OrdersPage>
   }
 
   @override
+  void initState() {
+    super.initState();
+    AppEvents.ordersChanged.addListener(_onOrdersChanged);
+  }
+
+  void _onOrdersChanged() {
+    if (mounted) _refresh();
+  }
+
+  @override
   void dispose() {
+    AppEvents.ordersChanged.removeListener(_onOrdersChanged);
     _tabs.dispose();
     super.dispose();
   }

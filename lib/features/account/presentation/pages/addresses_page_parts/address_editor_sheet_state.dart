@@ -1,17 +1,18 @@
 part of '../addresses_page.dart';
 
 class _AddressEditorSheetState extends State<_AddressEditorSheet> {
-  static const LatLng _defaultLocation = LatLng(31.9539, 35.9106);
+  // Only where the map opens. No pin is saved until the customer picks one (APP-10).
+  static const LatLng _mapCenter = LatLng(31.9539, 35.9106);
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _labelController;
   late final TextEditingController _streetController;
-  late final TextEditingController _cityController;
-  late final TextEditingController _stateController;
+  // APP-9: the governorate (shipping zone name) is chosen from the list, never typed.
+  String? _governorate;
   late final TextEditingController _postalCodeController;
   late final TextEditingController _countryController;
   late final TextEditingController _phoneController;
-  late LatLng _location;
+  LatLng? _location;
   late bool _isDefault;
   String? _selectedPlaceName;
   bool _isResolvingPlace = false;
@@ -25,8 +26,9 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
     _streetController = TextEditingController(
       text: address?.streetAddress ?? '',
     );
-    _cityController = TextEditingController(text: address?.city ?? '');
-    _stateController = TextEditingController(text: address?.state ?? '');
+    _governorate =
+        JordanGovernorates.find(address?.city)?.name ??
+        JordanGovernorates.find(address?.state)?.name;
     _postalCodeController = TextEditingController(
       text: address?.postalCode ?? '',
     );
@@ -34,19 +36,19 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
       text: address?.country ?? 'Jordan',
     );
     _phoneController = TextEditingController(text: address?.phone ?? '');
-    _location = address == null || !address.hasLocation
-        ? _defaultLocation
-        : LatLng(address.latitude, address.longitude);
-    _isDefault = address?.isDefault ?? false;
-    _resolvePlaceName(_location);
+    _location = address != null && address.hasLocation
+        ? LatLng(address.latitude, address.longitude)
+        : null;
+    // APP-16: the switch decides; only the very first address starts as default.
+    _isDefault = address?.isDefault ?? widget.isFirst;
+    final location = _location;
+    if (location != null) _resolvePlaceName(location);
   }
 
   @override
   void dispose() {
     _labelController.dispose();
     _streetController.dispose();
-    _cityController.dispose();
-    _stateController.dispose();
     _postalCodeController.dispose();
     _countryController.dispose();
     _phoneController.dispose();
@@ -58,7 +60,7 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
     final result = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
         builder: (_) => LocationPickerPage(
-          initialCenter: _location,
+          initialCenter: _location ?? _mapCenter,
           selectedLocation: _location,
         ),
       ),
@@ -142,14 +144,14 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
         id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
         label: _labelController.text.trim(),
         streetAddress: _streetController.text.trim(),
-        city: _cityController.text.trim(),
-        state: _stateController.text.trim(),
+        city: _governorate ?? '',
+        state: '',
         postalCode: _postalCodeController.text.trim(),
         country: _countryController.text.trim(),
         phone: _phoneController.text.trim(),
-        latitude: _location.latitude,
-        longitude: _location.longitude,
-        isDefault: _isDefault || existing == null,
+        latitude: _location?.latitude ?? 0,
+        longitude: _location?.longitude ?? 0,
+        isDefault: _isDefault,
       ),
     );
   }
@@ -192,22 +194,32 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
                 ),
                 minLines: 2,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: _AddressTextField(
-                      controller: _cityController,
-                      label: l10n.pick(ar: 'المدينة', en: 'City'),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: DropdownButtonFormField<String>(
+                  initialValue: _governorate,
+                  isExpanded: true,
+                  items: [
+                    for (final governorate in JordanGovernorates.all)
+                      DropdownMenuItem(
+                        value: governorate.name,
+                        child: Text(governorate.label(isArabic: l10n.isArabic)),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => _governorate = value),
+                  validator: (value) => value == null
+                      ? l10n.pick(
+                          ar: 'اختر المحافظة',
+                          en: 'Choose the governorate',
+                        )
+                      : null,
+                  decoration: InputDecoration(
+                    labelText: l10n.pick(ar: 'المحافظة', en: 'Governorate'),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _AddressTextField(
-                      controller: _stateController,
-                      label: l10n.pick(ar: 'المحافظة', en: 'State'),
-                    ),
-                  ),
-                ],
+                ),
               ),
               Row(
                 children: [
@@ -232,6 +244,7 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
                 label: l10n.pick(ar: 'رقم الهاتف', en: 'Phone number'),
                 keyboardType: TextInputType.phone,
                 requiredField: false,
+                validator: (value) => AuthValidators.phone(value, l10n),
               ),
               const SizedBox(height: 6),
               OutlinedButton.icon(
@@ -243,10 +256,15 @@ class _AddressEditorSheetState extends State<_AddressEditorSheet> {
                           ar: 'جارٍ تحديد الموقع...',
                           en: 'Resolving location...',
                         )
+                      : _location == null
+                      ? l10n.pick(
+                          ar: 'تحديد الموقع على الخريطة (اختياري)',
+                          en: 'Pin the location on the map (optional)',
+                        )
                       : _selectedPlaceName != null
-                      ? '${l10n.pick(ar: 'اختيار الموقع على الخريطة', en: 'Choose on map')} — $_selectedPlaceName'
-                      : '${l10n.pick(ar: 'اختيار الموقع على الخريطة', en: 'Choose on map')} '
-                            '(${_location.latitude.toStringAsFixed(4)}, ${_location.longitude.toStringAsFixed(4)})',
+                      ? '${l10n.pick(ar: 'الموقع على الخريطة', en: 'Map location')} — $_selectedPlaceName'
+                      : '${l10n.pick(ar: 'الموقع على الخريطة', en: 'Map location')} '
+                            '(${_location!.latitude.toStringAsFixed(4)}, ${_location!.longitude.toStringAsFixed(4)})',
                 ),
               ),
               SwitchListTile(

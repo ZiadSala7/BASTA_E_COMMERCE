@@ -688,6 +688,7 @@ class _CartCheckoutPageState extends State<CartCheckoutPage> {
             onPressed: () {
               Navigator.of(dialogContext).pop();
               if (success || verificationPending) {
+                AppEvents.notifyOrdersChanged(); // APP-12
                 Navigator.of(context).pop(true);
               }
             },
