@@ -5,6 +5,7 @@ class HomeCategoryModel extends HomeCategoryEntity {
   const HomeCategoryModel({
     required super.id,
     required super.name,
+    super.nameEn,
     required super.slug,
     required super.description,
     super.imageUrl,
@@ -14,6 +15,7 @@ class HomeCategoryModel extends HomeCategoryEntity {
     return HomeCategoryModel(
       id: (json['id'] ?? '').toString(),
       name: (json['name'] ?? '').toString(),
+      nameEn: (json['nameEn'] ?? json['name_en'])?.toString(),
       slug: (json['slug'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
       imageUrl:

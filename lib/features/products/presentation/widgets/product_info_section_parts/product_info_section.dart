@@ -173,7 +173,11 @@ class ProductInfoSection extends StatelessWidget {
             if (product.category?.isNotEmpty == true)
               _InfoChip(
                 icon: Icons.category_outlined,
-                label: product.category!,
+                label:
+                    l10n.localeName.startsWith('en') &&
+                        (product.categoryEn?.trim().isNotEmpty ?? false)
+                    ? product.categoryEn!.trim()
+                    : product.category!,
                 color: AppColors.primaryFor(context),
               ),
             if (product.brand?.isNotEmpty == true)

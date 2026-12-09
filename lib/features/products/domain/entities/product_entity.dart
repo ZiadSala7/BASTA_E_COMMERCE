@@ -66,6 +66,7 @@ class ProductEntity {
   final List<String>? images;
   final List<ProductImageItem> imagesList;
   final String? category;
+  final String? categoryEn;
   final String? categorySlug;
   final String? brand;
   final String? storeName;
@@ -93,6 +94,7 @@ class ProductEntity {
     this.images,
     this.imagesList = const <ProductImageItem>[],
     this.category,
+    this.categoryEn,
     this.categorySlug,
     this.brand,
     this.storeName,

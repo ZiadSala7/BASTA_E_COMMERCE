@@ -20,6 +20,7 @@ class ProductDetailArgs {
   final int? reviewCount;
   final String? description;
   final String? category;
+  final String? categoryEn;
   final String? categorySlug;
   final String? brand;
   final String? storeName;
@@ -49,6 +50,7 @@ class ProductDetailArgs {
     this.reviewCount,
     this.description,
     this.category,
+    this.categoryEn,
     this.categorySlug,
     this.brand,
     this.storeName,
@@ -111,6 +113,7 @@ class ProductDetailArgs {
       reviewCount: entity.reviewCount,
       description: entity.description,
       category: entity.category,
+      categoryEn: entity.categoryEn,
       categorySlug: entity.categorySlug,
       brand: entity.brand,
       storeName: entity.storeName,
@@ -348,6 +351,7 @@ class ProductDetailArgs {
     int? reviewCount,
     String? description,
     String? category,
+    String? categoryEn,
     String? categorySlug,
     String? brand,
     String? storeName,
@@ -377,6 +381,7 @@ class ProductDetailArgs {
       reviewCount: reviewCount ?? this.reviewCount,
       description: description ?? this.description,
       category: category ?? this.category,
+      categoryEn: categoryEn ?? this.categoryEn,
       categorySlug: categorySlug ?? this.categorySlug,
       brand: brand ?? this.brand,
       storeName: storeName ?? this.storeName,

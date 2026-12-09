@@ -124,6 +124,7 @@ class ProductModel extends ProductEntity {
     super.images,
     super.imagesList = const <ProductImageModel>[],
     super.category,
+    super.categoryEn,
     super.categorySlug,
     super.brand,
     super.storeName,
@@ -256,6 +257,10 @@ class ProductModel extends ProductEntity {
       category:
           _nameFromJson(payload['category']) ??
           payload['categoryName']?.toString(),
+      categoryEn: _nullableText(
+        payload['categoryNameEn'] ??
+            (payload['category'] is Map ? payload['category']['nameEn'] : null),
+      ),
       categorySlug:
           payload['categorySlug']?.toString() ??
           (payload['category'] is Map
@@ -364,6 +369,7 @@ class ProductModel extends ProductEntity {
       'imageUrl': imageUrl,
       'images': images,
       'category': category,
+      'categoryNameEn': categoryEn,
       'categorySlug': categorySlug,
       'brand': brand,
       'storeName': storeName,

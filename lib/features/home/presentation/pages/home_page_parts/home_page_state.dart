@@ -14,7 +14,12 @@ class _HomePageState extends State<HomePage> {
   late Future<List<HomeFeaturedStore>> _storesFuture;
   final Set<String> _addingProductIds = <String>{};
   String? _selectedCategorySlug;
-  String? _selectedCategoryName;
+  HomeCategoryEntity? _selectedCategory;
+
+  // In the current app language (U11), so switching language renames it too.
+  String? get _selectedCategoryName => _selectedCategory?.localizedName(
+    Localizations.localeOf(context).languageCode,
+  );
 
   @override
   void initState() {
@@ -115,7 +120,7 @@ class _HomePageState extends State<HomePage> {
   void _selectCategory(HomeCategoryEntity? category) {
     setState(() {
       _selectedCategorySlug = category?.slug;
-      _selectedCategoryName = category?.name;
+      _selectedCategory = category;
       _productsFuture = _fetchProducts();
     });
   }

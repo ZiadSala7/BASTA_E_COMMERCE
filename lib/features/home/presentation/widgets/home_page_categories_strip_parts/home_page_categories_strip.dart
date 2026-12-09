@@ -36,7 +36,7 @@ class HomePageCategoriesStrip extends StatelessWidget {
       ...categories.indexed.map((entry) {
         final (index, category) = entry;
         return _CategoryData(
-          label: category.name,
+          label: category.localizedName(l10n.localeName),
           description: category.description,
           icon: _iconForSlug(category.slug),
           accent: _accents[(index + 1) % _accents.length],
