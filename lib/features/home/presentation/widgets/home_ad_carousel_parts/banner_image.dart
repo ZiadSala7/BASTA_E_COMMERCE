@@ -21,7 +21,7 @@ class _BannerImage extends StatelessWidget {
 
     return Image.network(
       banner.imageUrl,
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
       errorBuilder: (_, _, _) => const _BannerFallback(),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
