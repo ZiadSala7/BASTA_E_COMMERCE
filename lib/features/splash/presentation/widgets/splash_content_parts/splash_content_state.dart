@@ -210,8 +210,8 @@ class _SplashContentState extends State<SplashContent>
                     const SizedBox(height: 14),
                     Text(
                       appStrings().pick(
-                        ar: 'تسوق آمن وموثوق • الإصدار 1.0',
-                        en: 'Safe, trusted shopping • Version 1.0',
+                        ar: 'تسوق آمن وموثوق',
+                        en: 'Safe, trusted shopping',
                       ),
                       style: GoogleFonts.cairo(
                         fontSize: 11.5,
