@@ -154,7 +154,7 @@ class _InviteContent extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             l10n.pick(
-              ar: 'شارك رمز الدعوة مع أصدقائك. يحصل صديقك على قسيمة خصم فور التسجيل، وتحصل أنت على مكافأتك تلقائياً عند إتمام طلبه الأول!',
+              ar: 'شارك رمز الدعوة مع أصدقائك. يحصل صديقك على قسيمة خصم فور التسجيل، وتحصل أنت على مكافأتك تلقائياً عند توصيل طلبه الأول!',
               en: 'Share your invite code with friends. Your friend gets a discount coupon upon sign-up, and you automatically receive your reward when their first order is delivered!',
             ),
             textAlign: TextAlign.center,

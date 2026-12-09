@@ -138,8 +138,8 @@ class ProfileReferralCard extends StatelessWidget {
                           const SizedBox(height: 1),
                           Text(
                             l10n.pick(
-                              ar: 'يحصل صديقك على خصم وتكسب أنت قسيمة عند طلبه الأول',
-                              en: 'Friend gets discount & you earn a coupon on their 1st order',
+                              ar: 'يحصل صديقك على خصم وتكسب أنت قسيمة عند توصيل طلبه الأول',
+                              en: 'Friend gets a discount & you earn a coupon when their 1st order is delivered',
                             ),
                             style: GoogleFonts.cairo(
                               fontSize: 11,
