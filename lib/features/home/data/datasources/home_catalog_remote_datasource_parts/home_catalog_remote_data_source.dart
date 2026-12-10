@@ -9,6 +9,7 @@ abstract class HomeCatalogRemoteDataSource {
     String? categorySlug,
     String? storeSlug,
     String? search,
+    bool onSale = false,
     int page = 1,
     int limit = 10,
   });

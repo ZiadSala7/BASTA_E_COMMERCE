@@ -9,6 +9,8 @@ class _HomePageState extends State<HomePage> {
   late final AddCartItemUseCase _addCartItem;
   late final FavoritesController _favoritesController;
   late Future<List<HomeAdBanner>> _bannersFuture;
+  // Bumped on pull-to-refresh so the offer cards reload too.
+  int _offersVersion = 0;
   late Future<List<HomeCategoryEntity>> _categoriesFuture;
   late Future<List<HomeFeaturedProduct>> _productsFuture;
   late Future<List<HomeFeaturedStore>> _storesFuture;
@@ -136,6 +138,7 @@ class _HomePageState extends State<HomePage> {
       _categoriesFuture = _getCategories();
       _productsFuture = _fetchProducts();
       _storesFuture = _fetchStores();
+      _offersVersion++;
     });
     await Future.wait([
       _bannersFuture,
@@ -147,49 +150,9 @@ class _HomePageState extends State<HomePage> {
 
   /// Banner links are either full web URLs or app paths such as
   /// `/products/<slug>`, `/stores/<slug>` or `/categories/<slug>`.
+  /// A banner goes where it goes on the website (see [WebLinkRouter]).
   Future<void> _openBanner(HomeAdBanner banner) async {
-    final link = banner.targetUrl?.trim() ?? '';
-    if (link.isEmpty) return;
-
-    final uri = Uri.tryParse(link);
-    if (uri == null) return;
-
-    if (uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https')) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-      return;
-    }
-
-    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
-    if (segments.length >= 2) {
-      final slug = segments[1];
-      switch (segments.first) {
-        case 'products':
-        case 'product':
-        case 'productDetails':
-          if (!mounted) return;
-          context.push(AppRoutes.productDetail, extra: slug);
-          return;
-        case 'stores':
-        case 'store':
-        case 'productByStore':
-        case 'storeProfile':
-          if (!mounted) return;
-          context.push(
-            AppRoutes.products,
-            extra: ProductsListingArgs(storeSlug: slug),
-          );
-          return;
-        case 'categories':
-        case 'category':
-        case 'productByCategory':
-          if (!mounted) return;
-          context.push(
-            AppRoutes.products,
-            extra: ProductsListingArgs(categorySlug: slug),
-          );
-          return;
-      }
-    }
+    await WebLinkRouter.open(banner.targetUrl, context: context);
   }
 
   @override
@@ -222,6 +185,9 @@ class _HomePageState extends State<HomePage> {
                 return HomeAdCarousel(items: banners, onBannerTap: _openBanner);
               },
             ),
+            const SizedBox(height: 16),
+            // Same two offer cards as the website, under the banners.
+            HomeOffersSection(key: ValueKey(_offersVersion)),
             const SizedBox(height: 20),
             FutureBuilder<List<HomeCategoryEntity>>(
               future: _categoriesFuture,

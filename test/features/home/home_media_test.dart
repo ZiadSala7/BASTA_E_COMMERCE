@@ -130,6 +130,16 @@ void main() {
           _networkImage(_absolute('/uploads/categories/category-1.jpg')),
           findsOneWidget,
         );
+        // The stores are below the offer cards: scroll down to them.
+        final storeLogo = _networkImage(_absolute('/uploads/stores/blue.png'));
+        for (var i = 0; i < 10 && storeLogo.evaluate().isEmpty; i++) {
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -250),
+          );
+          await tester.pump();
+        }
+        await settle(tester);
         expect(
           _networkImage(_absolute('/uploads/stores/blue.png')),
           findsOneWidget,

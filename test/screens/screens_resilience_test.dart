@@ -131,7 +131,23 @@ void main() {
             expect(tester.takeException(), isNull);
             final content = expectedContent[screen.key];
             if (content != null) {
-              expect(find.textContaining(content), findsWidgets);
+              final finder = find.textContaining(content);
+              // Long pages (home: banners, offer cards, ...) build lazily:
+              // scroll down to the content first.
+              for (
+                var i = 0;
+                i < 10 &&
+                    finder.evaluate().isEmpty &&
+                    find.byType(Scrollable).evaluate().isNotEmpty;
+                i++
+              ) {
+                await tester.drag(
+                  find.byType(Scrollable).first,
+                  const Offset(0, -250),
+                );
+                await tester.pump();
+              }
+              expect(finder, findsWidgets);
             }
             await unmount(tester);
           });

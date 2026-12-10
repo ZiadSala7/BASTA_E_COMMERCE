@@ -47,6 +47,13 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
     _favoritesController = sl<FavoritesController>();
     _favoritesController.refresh();
     _scrollController.addListener(_onScroll);
+    // Opened from a website link: /sales (discounted only) or /search?q=...
+    _showOnlySales = widget.args?.onSale ?? false;
+    final initialSearch = widget.args?.search?.trim() ?? '';
+    if (initialSearch.isNotEmpty) {
+      _searchQuery = initialSearch;
+      _searchController.text = initialSearch;
+    }
     _loadFirstPage();
   }
 
@@ -168,6 +175,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       categorySlug: _categorySlug,
       storeSlug: _storeSlug,
       search: _searchQuery,
+      onSale: widget.args?.onSale ?? false,
       page: page,
       limit: _pageLimit,
     );

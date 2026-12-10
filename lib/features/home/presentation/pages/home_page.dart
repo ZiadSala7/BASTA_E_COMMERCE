@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/navigation/web_link_router.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/utils/currency_helper.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
@@ -22,6 +22,7 @@ import '../widgets/home_ad_carousel.dart';
 import '../widgets/home_featured_products_section.dart';
 import '../widgets/home_featured_stores_section.dart';
 import '../widgets/home_page_categories_strip.dart';
+import '../widgets/home_offers_section.dart';
 import '../../../products/presentation/pages/product_detail_page.dart';
 import '../../../products/presentation/pages/products_listing_page.dart';
 

@@ -41,6 +41,7 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
     String? categorySlug,
     String? storeSlug,
     String? search,
+    bool onSale = false,
     int page = 1,
     int limit = 10,
   }) async {
@@ -51,6 +52,8 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
         'category': categorySlug,
       if (storeSlug != null && storeSlug.isNotEmpty) 'store': storeSlug,
       if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      // Same as the website's sales page (/sales): discounted products only.
+      if (onSale) 'hasDiscount': 'true',
     };
 
     final response = await _guard(

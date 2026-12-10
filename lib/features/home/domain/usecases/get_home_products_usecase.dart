@@ -10,6 +10,7 @@ class GetHomeProductsUseCase {
     String? categorySlug,
     String? storeSlug,
     String? search,
+    bool onSale = false,
     int page = 1,
     int limit = 10,
   }) {
@@ -17,6 +18,7 @@ class GetHomeProductsUseCase {
       categorySlug: categorySlug,
       storeSlug: storeSlug,
       search: search,
+      onSale: onSale,
       page: page,
       limit: limit,
     );

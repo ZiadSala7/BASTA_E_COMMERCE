@@ -20,6 +20,9 @@ class Endpoints {
   // Banners
   static const String banners = 'api/banners';
 
+  // The two offer cards under the banners (same as the website's home page).
+  static const String homeOffers = 'api/settings/home-offers';
+
   // Categories & Catalog
   static const String categories = 'api/categories';
   static const String products = 'api/products';

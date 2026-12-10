@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/notifications/domain/entities/app_notification_entity.dart';
 import '../di/service_locator.dart';
 import '../utils/app_router.dart';
+import '../navigation/web_link_router.dart';
 
 /// Routes the user to the correct screen after a notification tap.
 ///
@@ -57,12 +58,44 @@ class NotificationNavigator {
       return;
     }
 
+    // A product, store, category, sales or search link from the website opens
+    // that exact screen (e.g. a store's coupon -> the store's products).
+    if (_isDeepWebLink(path)) {
+      WebLinkRouter.open(path);
+      return;
+    }
+
     final route = _routeFor(path, type);
     debugPrint(
       'Navigating from notification -> Type: $type, Path: $path, Route: $route',
     );
 
     sl<GoRouter>().push(route);
+  }
+
+  static bool _isDeepWebLink(String path) {
+    final segments =
+        Uri.tryParse(path.trim())?.pathSegments
+            .where((s) => s.isNotEmpty)
+            .map((s) => s.toLowerCase())
+            .toList() ??
+        const <String>[];
+    if (segments.isEmpty) return false;
+    const pages = {'sales', 'offers', 'search'};
+    const withSlug = {
+      'products',
+      'product',
+      'productdetails',
+      'stores',
+      'store',
+      'storeprofile',
+      'productbystore',
+      'productbycategory',
+      'category',
+      'categories',
+    };
+    if (pages.contains(segments.first)) return true;
+    return segments.length >= 2 && withSlug.contains(segments.first);
   }
 
   static String _routeFor(String path, String type) {
