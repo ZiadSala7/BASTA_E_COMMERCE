@@ -14,6 +14,8 @@ class Endpoints {
   static const String logout = '$users/logout';
   static const String deleteAccount = '$users/me';
   static const String updateFcmToken = '$users/fcm-token';
+  // N1: the invite text the admin wrote, with this user's code and link filled in.
+  static const String inviteMessage = '$users/invite-message';
 
   // Banners
   static const String banners = 'api/banners';
