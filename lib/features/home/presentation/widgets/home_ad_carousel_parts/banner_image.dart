@@ -19,14 +19,33 @@ class _BannerImage extends StatelessWidget {
       return const _BannerFallback();
     }
 
-    return Image.network(
-      banner.imageUrl,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => const _BannerFallback(),
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return const _BannerFallback();
-      },
+    // A banner of the platform size fills the card. One of another shape
+    // (e.g. a square or portrait store ad) is shown whole, on a blurred copy
+    // of itself instead of empty bars.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Image.network(
+              banner.imageUrl,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
+        Image.network(
+          banner.imageUrl,
+          fit: BoxFit.contain,
+          errorBuilder: (_, _, _) => const _BannerFallback(),
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return const _BannerFallback();
+          },
+        ),
+      ],
     );
   }
 }

@@ -27,20 +27,16 @@ void main() {
       );
 
       final pageViewSize = tester.getSize(find.byType(PageView));
-      // Until the image size is known the card uses 1.9:1.
-      final expectedHeight = bannerCardHeight(width * 0.92, 1.9);
+      // Always the platform banner shape (3504x652), whatever the image.
+      final expectedHeight = bannerCardHeight(width * 0.92);
 
       expect(pageViewSize.height, closeTo(expectedHeight, 0.1));
       expect(tester.takeException(), isNull);
     }
   });
 
-  test('the card takes the shape of the uploaded image (no cropping)', () {
-    // The platform uploads 3504x652 banners with the text inside the image.
-    expect(bannerCardHeight(331, 3504 / 652), closeTo(331 * 652 / 3504, 0.01));
-    expect(bannerCardHeight(331, 1900 / 1000), closeTo(331 / 1.9, 0.01));
-    // Extreme shapes stay within phone limits.
-    expect(bannerCardHeight(331, 20), 56);
-    expect(bannerCardHeight(331, 0.5), 260);
+  test('every banner card has the platform banner shape (3504x652)', () {
+    expect(bannerCardHeight(331), closeTo(331 * 652 / 3504, 0.01));
+    expect(bannerCardHeight(720), closeTo(720 * 652 / 3504, 0.01));
   });
 }
