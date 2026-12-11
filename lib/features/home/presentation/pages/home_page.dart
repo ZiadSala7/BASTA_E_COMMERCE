@@ -11,6 +11,7 @@ import '../../../../core/extensions/app_localizations_x.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../cart/domain/usecases/add_cart_item_usecase.dart';
 import '../../../favorites/domain/services/favorites_controller.dart';
+import '../../domain/category_tree.dart';
 import '../../domain/entities/home_category_entity.dart';
 import '../../domain/entities/home_product_entity.dart';
 import '../../domain/entities/home_store_entity.dart';
@@ -23,6 +24,7 @@ import '../widgets/home_featured_products_section.dart';
 import '../widgets/home_featured_stores_section.dart';
 import '../widgets/home_page_categories_strip.dart';
 import '../widgets/home_offers_section.dart';
+import '../widgets/sub_categories_row.dart';
 import '../../../products/presentation/pages/product_detail_page.dart';
 import '../../../products/presentation/pages/products_listing_page.dart';
 

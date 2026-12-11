@@ -210,14 +210,42 @@ class _HomePageState extends State<HomePage> {
                   );
                 }
 
-                final categories =
-                    snapshot.data ?? const <HomeCategoryEntity>[];
+                final all = snapshot.data ?? const <HomeCategoryEntity>[];
+                // CAT1, as on the website: main categories only, in the
+                // admin's order. A chosen main category's products include
+                // its subcategories' (the server adds them), and its
+                // subcategories show as a row under the strip.
+                final categories = mainCategoriesOf(all);
                 if (categories.isEmpty) return const SizedBox.shrink();
+                final selectedId = _selectedCategory?.id;
+                final subCategories = selectedId == null
+                    ? const <HomeCategoryEntity>[]
+                    : subCategoriesOf(all, selectedId);
 
-                return HomePageCategoriesStrip(
-                  categories: categories,
-                  selectedCategorySlug: _selectedCategorySlug,
-                  onCategorySelected: _selectCategory,
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HomePageCategoriesStrip(
+                      categories: categories,
+                      selectedCategorySlug: _selectedCategorySlug,
+                      onCategorySelected: _selectCategory,
+                    ),
+                    if (subCategories.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      SubCategoriesRow(
+                        items: subCategories,
+                        onTap: (sub) => context.push(
+                          AppRoutes.products,
+                          extra: ProductsListingArgs(
+                            categorySlug: sub.slug,
+                            title: sub.localizedName(
+                              Localizations.localeOf(context).languageCode,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 );
               },
             ),

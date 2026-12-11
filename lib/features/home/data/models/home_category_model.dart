@@ -9,6 +9,7 @@ class HomeCategoryModel extends HomeCategoryEntity {
     required super.slug,
     required super.description,
     super.imageUrl,
+    super.parentId,
   });
 
   factory HomeCategoryModel.fromJson(Map<String, dynamic> json) {
@@ -21,6 +22,12 @@ class HomeCategoryModel extends HomeCategoryEntity {
       imageUrl:
           resolveMediaUrl(json['imageUrl']) ??
           resolveMediaUrl(json['image_url']),
+      parentId: _parentId(json['parentId'] ?? json['parent_id']),
     );
+  }
+
+  static String? _parentId(Object? value) {
+    final id = value?.toString().trim() ?? '';
+    return id.isEmpty ? null : id;
   }
 }

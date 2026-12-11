@@ -15,6 +15,10 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   late final FavoritesController _favoritesController;
 
   final List<HomeProductEntity> _products = [];
+
+  /// CAT1, as on the website's category page: a main category's
+  /// subcategories, or a subcategory's sisters. Empty without a category.
+  List<HomeCategoryEntity> _subCategories = const [];
   final Set<String> _addingProductIds = <String>{};
   String _searchQuery = '';
   String _sortBy = 'newest';
@@ -55,6 +59,37 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       _searchController.text = initialSearch;
     }
     _loadFirstPage();
+    _loadSubCategories();
+  }
+
+  /// The row is a shortcut: if the categories cannot be loaded, the page
+  /// simply shows none.
+  Future<void> _loadSubCategories() async {
+    final slug = _categorySlug;
+    if (slug == null || slug.isEmpty) return;
+    try {
+      final all = await sl<GetHomeCategoriesUseCase>()();
+      if (!mounted) return;
+      setState(() => _subCategories = subCategoriesAround(all, slug));
+    } catch (_) {}
+  }
+
+  void _openSubCategory(HomeCategoryEntity category) {
+    if (category.slug == _categorySlug) return;
+    final args = ProductsListingArgs(
+      categorySlug: category.slug,
+      title: category.localizedName(
+        Localizations.localeOf(context).languageCode,
+      ),
+    );
+    // From a main category: a new page, so "back" returns to it. Between
+    // sister subcategories: replace, so "back" does not walk through each.
+    final onSubCategory = _subCategories.any((c) => c.slug == _categorySlug);
+    if (onSubCategory) {
+      context.pushReplacement(AppRoutes.products, extra: args);
+    } else {
+      context.push(AppRoutes.products, extra: args);
+    }
   }
 
   @override
@@ -247,6 +282,15 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
             onSortChanged: (value) => setState(() => _sortBy = value),
             onClearFilters: _clearFilters,
           ),
+          if (_subCategories.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 8),
+              child: SubCategoriesRow(
+                items: _subCategories,
+                selectedSlug: _categorySlug,
+                onTap: _openSubCategory,
+              ),
+            ),
           Expanded(child: _buildProductsGrid()),
         ],
       ),
