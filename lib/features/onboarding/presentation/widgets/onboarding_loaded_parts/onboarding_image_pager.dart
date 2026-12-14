@@ -44,11 +44,13 @@ class _OnboardingImagePager extends StatelessWidget {
               left: 24,
               right: 24,
             ),
-            child: Center(
-              child: OnboardingImageCard(
-                imagePath: state.pages[index].imagePath,
-              ),
-            ),
+            child: index == 0
+                ? const OnboardingWelcomeScene()
+                : Center(
+                    child: OnboardingImageCard(
+                      imagePath: state.pages[index].imagePath,
+                    ),
+                  ),
           ),
         ),
       ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -57,8 +59,10 @@ class SplashError extends SplashState {
 class SplashBloc extends Bloc<SplashEvent, SplashState> {
   final GetInitialRouteUseCase getInitialRoute;
 
-  // Total splash animation duration before navigating
-  static const _splashDuration = Duration(milliseconds: 3200);
+  // Navigation waits for the splash animation, but never longer than this.
+  static const _maxSplashWait = Duration(seconds: 5);
+
+  final Completer<void> _animationDone = Completer<void>();
 
   SplashBloc({required this.getInitialRoute}) : super(const SplashInitial()) {
     on<SplashStarted>(_onSplashStarted);
@@ -71,17 +75,16 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
   ) async {
     emit(const SplashAnimating());
 
-    final Future<SplashEntity> splashEntityFuture = getInitialRoute();
-    await Future.delayed(_splashDuration);
-    final SplashEntity entity = await splashEntityFuture;
+    final SplashEntity entity = await getInitialRoute();
+    await _animationDone.future.timeout(_maxSplashWait, onTimeout: () {});
 
     emit(SplashNavigating(route: entity.initialRoute));
   }
 
-  Future<void> _onAnimationCompleted(
+  void _onAnimationCompleted(
     SplashAnimationCompleted event,
     Emitter<SplashState> emit,
-  ) async {
-    // Can be used if you want manual control over navigation timing
+  ) {
+    if (!_animationDone.isCompleted) _animationDone.complete();
   }
 }

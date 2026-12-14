@@ -239,13 +239,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTitle1.
   ///
   /// In en, this message translates to:
-  /// **'Discover the latest offers and products near you'**
+  /// **'Welcome to Bs6a - بسطة'**
   String get onboardingTitle1;
 
   /// No description provided for @onboardingSubtitle1.
   ///
   /// In en, this message translates to:
-  /// **'Shop easily and choose from the best products at the best prices. A fast and enjoyable experience is waiting for you.'**
+  /// **'All the stores in your governorate, in one place. Browse, compare and order with ease.'**
   String get onboardingSubtitle1;
 
   /// No description provided for @onboardingTitle2.

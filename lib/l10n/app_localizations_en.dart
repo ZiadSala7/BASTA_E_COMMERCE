@@ -83,12 +83,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verificationCode => 'Verification code';
 
   @override
-  String get onboardingTitle1 =>
-      'Discover the latest offers and products near you';
+  String get onboardingTitle1 => 'Welcome to Bs6a - بسطة';
 
   @override
   String get onboardingSubtitle1 =>
-      'Shop easily and choose from the best products at the best prices. A fast and enjoyable experience is waiting for you.';
+      'All the stores in your governorate, in one place. Browse, compare and order with ease.';
 
   @override
   String get onboardingTitle2 => 'Shop smoothly without any complications';

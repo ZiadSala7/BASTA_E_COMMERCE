@@ -83,11 +83,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verificationCode => 'رمز التحقق';
 
   @override
-  String get onboardingTitle1 => 'اكتشف أحدث العروض والمنتجات القريبة منك';
+  String get onboardingTitle1 => 'أهلاً فيك في بسطة - Bs6a';
 
   @override
   String get onboardingSubtitle1 =>
-      'تسوّق بسهولة واختر من بين أفضل المنتجات بأفضل الأسعار. تجربة سريعة وممتعة في انتظارك.';
+      'كل متاجر محافظتك صارت بمكان واحد. تصفّح، قارن، واطلب بكل سهولة.';
 
   @override
   String get onboardingTitle2 => 'تسوّق بسهولة وسلاسة من غير أي تعقيد';
