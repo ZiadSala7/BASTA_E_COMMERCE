@@ -64,14 +64,14 @@ class _SplashLogo extends StatelessWidget {
   }
 }
 
-/// A shop category thrown out of the logo.
+/// A product thrown out of the logo.
 class _BurstBubble extends StatelessWidget {
-  final IconData icon;
+  final String emoji;
   final Color color;
   final double size;
 
   const _BurstBubble({
-    required this.icon,
+    required this.emoji,
     required this.color,
     required this.size,
   });
@@ -89,7 +89,13 @@ class _BurstBubble extends StatelessWidget {
           ),
         ],
       ),
-      child: Center(child: Icon(icon, color: color, size: size * 0.52)),
+      child: Center(
+        child: Text(
+          emoji,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(fontSize: size * 0.5, height: 1.15),
+        ),
+      ),
     );
   }
 }

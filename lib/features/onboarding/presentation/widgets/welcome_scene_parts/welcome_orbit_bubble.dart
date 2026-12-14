@@ -1,13 +1,13 @@
 part of '../onboarding_welcome_scene.dart';
 
-/// One shop category circling the logo.
+/// One product circling the logo.
 class _OrbitBubble extends StatelessWidget {
-  final IconData icon;
+  final String emoji;
   final Color color;
   final double size;
 
   const _OrbitBubble({
-    required this.icon,
+    required this.emoji,
     required this.color,
     required this.size,
   });
@@ -27,7 +27,13 @@ class _OrbitBubble extends StatelessWidget {
           ),
         ],
       ),
-      child: Center(child: Icon(icon, color: color, size: size * 0.5)),
+      child: Center(
+        child: Text(
+          emoji,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(fontSize: size * 0.5, height: 1.15),
+        ),
+      ),
     );
   }
 }

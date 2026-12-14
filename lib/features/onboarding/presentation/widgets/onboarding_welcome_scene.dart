@@ -23,15 +23,15 @@ class _OnboardingWelcomeSceneState extends State<OnboardingWelcomeScene>
   static const _brand = Color(0xFF1800AD);
   static const _orbitTilt = -0.18;
 
-  static const _items = <(IconData, Color)>[
-    (Icons.checkroom_rounded, Color(0xFFFF5C8A)),
-    (Icons.local_cafe_rounded, Color(0xFF9C5B2E)),
-    (Icons.phone_iphone_rounded, Color(0xFF2F80ED)),
-    (Icons.spa_rounded, Color(0xFF9B51E0)),
-    (Icons.card_giftcard_rounded, Color(0xFFF2994A)),
-    (Icons.chair_rounded, Color(0xFF27AE60)),
-    (Icons.diamond_rounded, Color(0xFF00A3C4)),
-    (Icons.sports_esports_rounded, Color(0xFFEB5757)),
+  static const _items = <(String, Color)>[
+    ('👕', Color(0xFF2F80ED)),
+    ('👗', Color(0xFFFF5C8A)),
+    ('👟', Color(0xFF27AE60)),
+    ('👠', Color(0xFFEB5757)),
+    ('👜', Color(0xFFF2994A)),
+    ('⌚', Color(0xFF00A3C4)),
+    ('🕶️', Color(0xFF9B51E0)),
+    ('💍', Color(0xFFD4A017)),
   ];
 
   late final AnimationController _intro = AnimationController(
@@ -144,7 +144,7 @@ class _OnboardingWelcomeSceneState extends State<OnboardingWelcomeScene>
           child: Transform.scale(
             scale: scale,
             child: _OrbitBubble(
-              icon: _items[i].$1,
+              emoji: _items[i].$1,
               color: _items[i].$2,
               size: bubbleSize,
             ),
