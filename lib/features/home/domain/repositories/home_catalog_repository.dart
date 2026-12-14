@@ -9,6 +9,9 @@ abstract class HomeCatalogRepository {
 
   Future<List<HomeCategoryEntity>> getCategories();
 
+  /// The main categories holding at least one of this store's products.
+  Future<List<HomeCategoryEntity>> getStoreCategories(String storeSlug);
+
   Future<List<HomeProductEntity>> getProducts({
     String? categorySlug,
     String? storeSlug,

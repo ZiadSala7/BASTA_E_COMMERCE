@@ -19,6 +19,13 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
   /// CAT1, as on the website's category page: a main category's
   /// subcategories, or a subcategory's sisters. Empty without a category.
   List<HomeCategoryEntity> _subCategories = const [];
+
+  /// On a store's page: the main categories its products are in, to filter
+  /// the store's products by. Empty elsewhere.
+  List<HomeCategoryEntity> _storeCategories = const [];
+
+  /// The store category chosen on a store's page; null shows them all.
+  String? _storeCategorySlug;
   final Set<String> _addingProductIds = <String>{};
   String _searchQuery = '';
   String _sortBy = 'newest';
@@ -38,6 +45,10 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
 
   String? get _categorySlug => widget.args?.categorySlug;
   String? get _storeSlug => widget.args?.storeSlug ?? widget.storeId;
+
+  /// A store's page (not a category page narrowed to one store).
+  bool get _isStorePage =>
+      (_storeSlug?.isNotEmpty ?? false) && (_categorySlug?.isEmpty ?? true);
   String _screenTitle(AppLocalizations l10n) =>
       widget.args?.title ??
       widget.category ??
@@ -60,7 +71,39 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
     }
     _loadFirstPage();
     _loadSubCategories();
+    _loadStoreCategories();
   }
+
+  /// Like the subcategories row, a shortcut: without an answer the store's
+  /// page shows no categories. One category alone is nothing to choose from.
+  Future<void> _loadStoreCategories() async {
+    if (!_isStorePage) return;
+    try {
+      final categories = await sl<GetHomeCategoriesUseCase>().forStore(
+        _storeSlug!,
+      );
+      if (!mounted || categories.length < 2) return;
+      setState(() => _storeCategories = categories);
+    } catch (_) {}
+  }
+
+  void _selectStoreCategory(HomeCategoryEntity category) {
+    final slug = category.slug.isEmpty ? null : category.slug;
+    if (slug == _storeCategorySlug) return;
+    setState(() => _storeCategorySlug = slug);
+    _loadFirstPage();
+  }
+
+  /// "All" first, then the store's categories.
+  List<HomeCategoryEntity> _storeCategoryChips(AppLocalizations l10n) => [
+    HomeCategoryEntity(
+      id: '',
+      name: l10n.pick(ar: 'الكل', en: 'All'),
+      slug: '',
+      description: '',
+    ),
+    ..._storeCategories,
+  ];
 
   /// The row is a shortcut: if the categories cannot be loaded, the page
   /// simply shows none.
@@ -207,7 +250,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
 
   Future<List<HomeProductEntity>> _fetchPage(int page) {
     return _getProducts(
-      categorySlug: _categorySlug,
+      categorySlug: _categorySlug ?? _storeCategorySlug,
       storeSlug: _storeSlug,
       search: _searchQuery,
       onSale: widget.args?.onSale ?? false,
@@ -289,6 +332,16 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
                 items: _subCategories,
                 selectedSlug: _categorySlug,
                 onTap: _openSubCategory,
+              ),
+            ),
+          if (_storeCategories.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 8),
+              child: SubCategoriesRow(
+                key: const ValueKey('store-categories-row'),
+                items: _storeCategoryChips(l10n),
+                selectedSlug: _storeCategorySlug ?? '',
+                onTap: _selectStoreCategory,
               ),
             ),
           Expanded(child: _buildProductsGrid()),
@@ -586,8 +639,10 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
 
   void _clearFilters() {
     _searchDebounceTimer?.cancel();
-    final hadSearch = _searchQuery.isNotEmpty;
+    final hadServerFilter =
+        _searchQuery.isNotEmpty || _storeCategorySlug != null;
     setState(() {
+      _storeCategorySlug = null;
       _searchQuery = '';
       _searchController.clear();
       _sortBy = 'newest';
@@ -595,7 +650,7 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
       _maxPrice = PriceFilterRange.noLimit;
       _showOnlySales = false;
     });
-    if (hadSearch) {
+    if (hadServerFilter) {
       _loadFirstPage();
     } else {
       _fillViewportAfterFrame();

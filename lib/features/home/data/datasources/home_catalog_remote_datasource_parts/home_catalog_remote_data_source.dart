@@ -5,6 +5,9 @@ abstract class HomeCatalogRemoteDataSource {
 
   Future<List<HomeCategoryModel>> getCategories();
 
+  /// The main categories holding at least one of this store's products.
+  Future<List<HomeCategoryModel>> getStoreCategories(String storeSlug);
+
   Future<List<HomeProductModel>> getProducts({
     String? categorySlug,
     String? storeSlug,

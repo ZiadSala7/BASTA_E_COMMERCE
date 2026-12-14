@@ -34,6 +34,7 @@ class Endpoints {
   // Stores
   static const String stores = 'api/stores';
   static String storeDetails(String slug) => '$stores/$slug';
+  static String storeCategories(String slug) => '$stores/$slug/categories';
 
   // Wishlist & Favorites
   static const String favorites = 'api/favorites';

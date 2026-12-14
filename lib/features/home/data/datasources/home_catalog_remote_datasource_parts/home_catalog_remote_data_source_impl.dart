@@ -37,6 +37,19 @@ class HomeCatalogRemoteDataSourceImpl implements HomeCatalogRemoteDataSource {
   }
 
   @override
+  Future<List<HomeCategoryModel>> getStoreCategories(String storeSlug) async {
+    final response = await _guard(
+      () => _dioConsumer.get(Endpoints.storeCategories(storeSlug)),
+    );
+    return _dataList(response.data)
+        .whereType<Map>()
+        .map(
+          (item) => HomeCategoryModel.fromJson(Map<String, dynamic>.from(item)),
+        )
+        .toList();
+  }
+
+  @override
   Future<List<HomeProductModel>> getProducts({
     String? categorySlug,
     String? storeSlug,

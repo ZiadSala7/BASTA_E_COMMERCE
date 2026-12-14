@@ -9,4 +9,9 @@ class GetHomeCategoriesUseCase {
   Future<List<HomeCategoryEntity>> call() {
     return _repository.getCategories();
   }
+
+  /// The main categories a store's products can be filtered by.
+  Future<List<HomeCategoryEntity>> forStore(String storeSlug) {
+    return _repository.getStoreCategories(storeSlug);
+  }
 }

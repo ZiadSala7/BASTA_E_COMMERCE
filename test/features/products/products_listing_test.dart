@@ -383,4 +383,103 @@ void main() {
       });
     });
   });
+
+  group('store categories', () {
+    Map<String, dynamic> category(String slug, String name) => {
+      'id': 'id-$slug',
+      'name': name,
+      'slug': slug,
+    };
+
+    testWidgets(
+      "a store's page filters its products by the store's categories",
+      (tester) async {
+        await ignoringFontErrors(() async {
+          final api = await setUpTestApp();
+          api.handler = (request) {
+            if (request.path.endsWith('api/stores/eg-1/categories')) {
+              return FakeReply.json(
+                200,
+                listBody([
+                  category('shoes', 'أحذية'),
+                  category('electronics', 'إلكترونيات'),
+                ]),
+              );
+            }
+            if (!isProductsRequest(request)) {
+              return FakeReply.json(200, emptyListBody());
+            }
+            if (request.queryParameters['category'] == 'electronics') {
+              return FakeReply.json(
+                200,
+                listBody([product(id: 'tab', name: 'تابلت P11')]),
+              );
+            }
+            return FakeReply.json(200, productsBody());
+          };
+
+          await pumpPage(
+            tester,
+            const ProductsListingPage(
+              args: ProductsListingArgs(storeSlug: 'eg-1', title: 'متجر مصر'),
+            ),
+          );
+          await settle(tester);
+
+          expect(find.byKey(const ValueKey('store-categories-row')), findsOne);
+          expect(find.text('الكل'), findsOneWidget);
+          expect(find.text('أحذية'), findsOneWidget);
+          expect(
+            firstPageRequests(
+              api,
+            ).single.queryParameters.containsKey('category'),
+            isFalse,
+          );
+
+          await tester.tap(find.text('إلكترونيات'));
+          await settle(tester);
+          final query = firstPageRequests(api).last.queryParameters;
+          expect(query['category'], 'electronics');
+          expect(query['store'], 'eg-1');
+          expect(shownTitles(tester), ['تابلت P11']);
+
+          await tester.tap(find.text('الكل'));
+          await settle(tester);
+          expect(
+            firstPageRequests(api).last.queryParameters.containsKey('category'),
+            isFalse,
+          );
+          await unmount(tester);
+        });
+      },
+    );
+
+    testWidgets('a store with one category shows no row', (tester) async {
+      await ignoringFontErrors(() async {
+        final api = await setUpTestApp();
+        api.handler = (request) {
+          if (request.path.endsWith('api/stores/eg-1/categories')) {
+            return FakeReply.json(200, listBody([category('shoes', 'أحذية')]));
+          }
+          if (!isProductsRequest(request)) {
+            return FakeReply.json(200, emptyListBody());
+          }
+          return FakeReply.json(200, productsBody());
+        };
+
+        await pumpPage(
+          tester,
+          const ProductsListingPage(
+            args: ProductsListingArgs(storeSlug: 'eg-1'),
+          ),
+        );
+        await settle(tester);
+        expect(
+          find.byKey(const ValueKey('store-categories-row')),
+          findsNothing,
+        );
+        await unmount(tester);
+      });
+    });
+  });
 }

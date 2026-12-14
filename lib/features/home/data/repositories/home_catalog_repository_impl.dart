@@ -24,6 +24,11 @@ class HomeCatalogRepositoryImpl implements HomeCatalogRepository {
   }
 
   @override
+  Future<List<HomeCategoryEntity>> getStoreCategories(String storeSlug) {
+    return _remoteDataSource.getStoreCategories(storeSlug);
+  }
+
+  @override
   Future<List<HomeProductEntity>> getProducts({
     String? categorySlug,
     String? storeSlug,
