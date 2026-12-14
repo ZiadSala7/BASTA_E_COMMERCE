@@ -124,7 +124,12 @@ class _OnboardingWelcomeSceneState extends State<OnboardingWelcomeScene>
     final back = <Widget>[];
     final front = <Widget>[];
     for (var i = 0; i < _items.length; i++) {
-      final burst = _iv(t, 0.32 + i * 0.035, 0.80 + i * 0.025, Curves.elasticOut);
+      final burst = _iv(
+        t,
+        0.32 + i * 0.035,
+        0.80 + i * 0.025,
+        Curves.elasticOut,
+      );
       if (burst == 0) continue;
       final angle = loop * 2 * math.pi + i * 2 * math.pi / _items.length;
       final ex = math.cos(angle) * s * 0.44 * burst;
@@ -139,8 +144,10 @@ class _OnboardingWelcomeSceneState extends State<OnboardingWelcomeScene>
         width: bubbleSize,
         height: bubbleSize,
         child: Opacity(
-          opacity: ((0.55 + 0.45 * depth) * math.min(1.0, burst * 3))
-              .clamp(0.0, 1.0),
+          opacity: ((0.55 + 0.45 * depth) * math.min(1.0, burst * 3)).clamp(
+            0.0,
+            1.0,
+          ),
           child: Transform.scale(
             scale: scale,
             child: _OrbitBubble(

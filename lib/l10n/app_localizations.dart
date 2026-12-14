@@ -251,13 +251,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTitle2.
   ///
   /// In en, this message translates to:
-  /// **'Shop smoothly without any complications'**
+  /// **'Order in three simple steps'**
   String get onboardingTitle2;
 
   /// No description provided for @onboardingSubtitle2.
   ///
   /// In en, this message translates to:
-  /// **'Choose your products and complete your order in simple, quick steps'**
+  /// **'Pick your product, confirm your order and follow it until it reaches you.'**
   String get onboardingSubtitle2;
 
   /// No description provided for @loginTitle.

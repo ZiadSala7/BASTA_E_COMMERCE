@@ -90,11 +90,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'All the stores in your governorate, in one place. Browse, compare and order with ease.';
 
   @override
-  String get onboardingTitle2 => 'Shop smoothly without any complications';
+  String get onboardingTitle2 => 'Order in three simple steps';
 
   @override
   String get onboardingSubtitle2 =>
-      'Choose your products and complete your order in simple, quick steps';
+      'Pick your product, confirm your order and follow it until it reaches you.';
 
   @override
   String get loginTitle => 'Log in';

@@ -46,6 +46,8 @@ class _OnboardingImagePager extends StatelessWidget {
             ),
             child: index == 0
                 ? const OnboardingWelcomeScene()
+                : index == 1
+                ? const OnboardingOrderScene()
                 : Center(
                     child: OnboardingImageCard(
                       imagePath: state.pages[index].imagePath,

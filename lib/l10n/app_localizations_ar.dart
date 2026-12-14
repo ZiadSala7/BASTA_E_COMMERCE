@@ -90,11 +90,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل متاجر محافظتك صارت بمكان واحد. تصفّح، قارن، واطلب بكل سهولة.';
 
   @override
-  String get onboardingTitle2 => 'تسوّق بسهولة وسلاسة من غير أي تعقيد';
+  String get onboardingTitle2 => 'اطلب بثلاث خطوات بس';
 
   @override
   String get onboardingSubtitle2 =>
-      'اختر منتجاتك وأكمل طلبك في خطوات بسيطة وسريعة';
+      'اختار منتجك، أكّد طلبك، وتابعه لحد ما يوصلك.';
 
   @override
   String get loginTitle => 'تسجيل الدخول';
