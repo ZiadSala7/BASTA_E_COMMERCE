@@ -16,8 +16,8 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
 
   final List<HomeProductEntity> _products = [];
 
-  /// CAT1, as on the website's category page: a main category's
-  /// subcategories, or a subcategory's sisters. Empty without a category.
+  /// CAT1, as on the website's category page: the category's subcategories,
+  /// or its sisters when it has none. Empty without a category.
   List<HomeCategoryEntity> _subCategories = const [];
 
   /// On a store's page: the main categories its products are in, to filter
@@ -125,10 +125,10 @@ class _ProductsListingPageState extends State<ProductsListingPage> {
         Localizations.localeOf(context).languageCode,
       ),
     );
-    // From a main category: a new page, so "back" returns to it. Between
-    // sister subcategories: replace, so "back" does not walk through each.
-    final onSubCategory = _subCategories.any((c) => c.slug == _categorySlug);
-    if (onSubCategory) {
+    // One level down: a new page, so "back" returns to the parent. Between
+    // sisters: replace, so "back" does not walk through each.
+    final amongSisters = _subCategories.any((c) => c.slug == _categorySlug);
+    if (amongSisters) {
       context.pushReplacement(AppRoutes.products, extra: args);
     } else {
       context.push(AppRoutes.products, extra: args);

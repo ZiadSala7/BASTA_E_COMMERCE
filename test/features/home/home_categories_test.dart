@@ -72,6 +72,20 @@ void main() {
       );
     });
 
+    test('a subcategory with its own subcategories offers those, in order', () {
+      final all = [
+        ..._models(),
+        HomeCategoryModel.fromJson(_cat('c', 'أغطية', 'cases', 'ph')),
+        HomeCategoryModel.fromJson(_cat('b', 'شواحن', 'chargers', 'ph')),
+      ];
+      List<String> around(String slug) =>
+          subCategoriesAround(all, slug).map((c) => c.slug).toList();
+      expect(around('electronics'), ['phones', 'laptops']);
+      expect(around('phones'), ['cases', 'chargers']);
+      expect(around('chargers'), ['cases', 'chargers']);
+      expect(around('laptops'), ['phones', 'laptops']);
+    });
+
     test('main categories keep the server order', () {
       expect(mainCategoriesOf(_models()).map((c) => c.slug), [
         'sportswear',

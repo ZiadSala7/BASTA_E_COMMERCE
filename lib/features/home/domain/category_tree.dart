@@ -8,22 +8,24 @@ import 'entities/home_category_entity.dart';
 List<HomeCategoryEntity> mainCategoriesOf(List<HomeCategoryEntity> all) =>
     all.where((c) => c.isMain).toList();
 
-/// The subcategories of the main category [parentId], in the server's order.
+/// The categories right under [parentId] (at any level), in the server's order.
 List<HomeCategoryEntity> subCategoriesOf(
   List<HomeCategoryEntity> all,
   String parentId,
 ) => all.where((c) => c.parentId == parentId).toList();
 
-/// The subcategories to offer on the products page of [slug]: a main
-/// category's own subcategories, or a subcategory's sisters (itself included,
-/// so the row shows where the customer is). Empty when there are none or the
-/// slug is unknown.
+/// The categories to offer on the products page of [slug], at any level: its
+/// own subcategories, or, when it has none, its sisters (itself included, so
+/// the row shows where the customer is). Empty for a main category without
+/// subcategories and for an unknown slug.
 List<HomeCategoryEntity> subCategoriesAround(
   List<HomeCategoryEntity> all,
   String slug,
 ) {
   final current = all.where((c) => c.slug == slug).firstOrNull;
   if (current == null) return const [];
-  final parentId = current.parentId ?? current.id;
+  final children = subCategoriesOf(all, current.id);
+  final parentId = current.parentId;
+  if (children.isNotEmpty || parentId == null) return children;
   return subCategoriesOf(all, parentId);
 }
