@@ -31,8 +31,23 @@
 		<string>fetch</string>
 		<string>remote-notification</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.263444450427-opau5obhbvgcs30ih7fmsth11huii64s</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GIDClientID</key>
+	<string>263444450427-opau5obhbvgcs30ih7fmsth11huii64s.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>263444450427-3h0ge2kq7ncm639nesb3vhd963gipuc4.apps.googleusercontent.com</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

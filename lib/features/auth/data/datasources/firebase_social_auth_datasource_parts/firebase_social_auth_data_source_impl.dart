@@ -60,14 +60,22 @@ class FirebaseSocialAuthDataSourceImpl implements FirebaseSocialAuthDataSource {
         'code': error.code,
         'message': error.message,
       });
-      throw Exception(GoogleSignInDiagnostics.failedMessage());
+      throw Exception(
+        GoogleSignInDiagnostics.failedMessage(
+          GoogleSignInDiagnostics.codeFor(error),
+        ),
+      );
     } catch (error, stackTrace) {
       GoogleSignInDiagnostics.log('Google sign-in flow failed', {
         'errorType': error.runtimeType.toString(),
         'error': error.toString(),
         'stackTrace': stackTrace.toString(),
       });
-      throw Exception(GoogleSignInDiagnostics.failedMessage());
+      throw Exception(
+        GoogleSignInDiagnostics.failedMessage(
+          GoogleSignInDiagnostics.codeFor(error),
+        ),
+      );
     }
   }
 

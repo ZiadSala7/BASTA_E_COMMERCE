@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -13,7 +14,8 @@ abstract final class GoogleSignInDiagnostics {
 
   /// What the customer sees, in the app's language (APP-2). The technical
   /// reason (package name / SHA-1, Google's own description) only goes to
-  /// the debug log.
+  /// the debug log. The message ends with a short code, so a screenshot from
+  /// a released build is enough to tell which step failed.
   static String messageFor(GoogleSignInException error) {
     final strings = appStrings();
     if (error.code == GoogleSignInExceptionCode.canceled &&
@@ -26,11 +28,22 @@ abstract final class GoogleSignInDiagnostics {
         'name and signing SHA-1 in Firebase.',
       );
     }
-    return strings.googleSignInFailed;
+    return failedMessage(
+      isAccountReauthFailure(error) ? 'G-reauth' : 'G-${error.code.name}',
+    );
   }
 
   /// Any other failure of the Google/Firebase step, in the app's language.
-  static String failedMessage() => appStrings().googleSignInFailed;
+  static String failedMessage(String code) =>
+      '${appStrings().googleSignInFailed} ($code)';
+
+  /// The code of a failure that is not a [GoogleSignInException]. On iOS a
+  /// missing client ID or URL scheme arrives as a [PlatformException].
+  static String codeFor(Object error) => switch (error) {
+    FirebaseException(:final code) => 'F-$code',
+    PlatformException(:final code) => 'P-$code',
+    _ => 'X-${error.runtimeType}',
+  };
 
   static void log(String message, [Map<String, Object?>? data]) {
     if (!kDebugMode) return;

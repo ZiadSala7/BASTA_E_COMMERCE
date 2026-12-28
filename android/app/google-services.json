@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "263444450427-2dutjvhce4o4u9pumuei6nh436hrti6f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ionbit.bsTa",
+            "certificate_hash": "d9f6b2951f537a0702b526b01e743a252f076b45"
+          }
+        },
+        {
           "client_id": "263444450427-5mps3b6j3fmnl4j10ugs9vfkc8krmkhk.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -35,6 +43,14 @@
           "android_info": {
             "package_name": "com.ionbit.bsTa",
             "certificate_hash": "d08ca1346593f8dcbc823e5a1e332bd5fbe4ee8c"
+          }
+        },
+        {
+          "client_id": "263444450427-akeeop6jbuourdi42inhf2tfgm3kbam6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ionbit.bsTa",
+            "certificate_hash": "75cbc68962be2474dead78199cb5fbe8f3f35ed9"
           }
         },
         {

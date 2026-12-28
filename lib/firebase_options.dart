@@ -60,11 +60,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyD1p_VNgJhs61PfBtZwKsTNas31NQLpwPk',
-    appId: '1:263444450427:ios:013852f9cdd721c914a6de',
+    appId: '1:263444450427:ios:c8ea821751fa119b14a6de',
     messagingSenderId: '263444450427',
     projectId: 'bs6a-app',
     storageBucket: 'bs6a-app.firebasestorage.app',
-    iosBundleId: 'com.example.ionbitECommerce',
+    iosBundleId: 'com.basta.ionbitECommerce',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
